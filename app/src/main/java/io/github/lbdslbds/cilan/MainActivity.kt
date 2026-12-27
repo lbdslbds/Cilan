@@ -1,18 +1,14 @@
 package io.github.lbdslbds.cilan
 
-import android.content.ClipData
-import android.content.ClipboardManager
+import android.app.AlertDialog
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.os.VibrationAttributes
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.provider.Settings
 import android.view.*
 import android.view.ViewGroup.LayoutParams.*
+import android.view.inputmethod.InputMethodManager
 import android.widget.*
 import android.window.BackEvent
 import android.window.OnBackAnimationCallback
@@ -21,50 +17,52 @@ import android.window.OnBackInvokedDispatcher
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
-import kotlin.math.min
-
-enum class Page { HOME, TRANSLATE, STARS, RECENT, LOOKUP, TOPIC, SETTINGS }
-data class Route(val page: Page, val key: String = "")
 
 class MainActivity : Ui() {
-    val prefs by lazy { getSharedPreferences("cilan", MODE_PRIVATE) }
-    val accent get() = prefs.getString("accent","US") ?: "US"
-    val speed get() = prefs.getFloat("speed",1f)
-    val main = Handler(Looper.getMainLooper())
-    val library by lazy { Library(applicationContext) }
-    private val source by lazy { BundledDictionary(assets) }
-    val io = ThreadPoolExecutor(0,1,8,TimeUnit.SECONDS, LinkedBlockingQueue())
-    val translations by lazy { Translations(applicationContext) }
-    private lateinit var stopButton: View
-    private val speech by lazy { Speech(this) { playing ->
-        if (::stopButton.isInitialized) stopButton.visibility = if (playing) View.VISIBLE else View.GONE
-    } }
+    private val access by lazy { Access(applicationContext) }
+    private val http = CollinsHttp()
+    var api = Collins(http)
+    private val io = ThreadPoolExecutor(0,1,6,TimeUnit.SECONDS,LinkedBlockingQueue())
+    private var generation = 0
+    private var loading = false
+    private var player: MediaPlayer? = null
+    private var dialog: AlertDialog? = null
+    private lateinit var scroll: ScrollView
     private lateinit var content: LinearLayout
-    private lateinit var scroller: ScrollView
-    private lateinit var nav: LinearLayout
-    private val routes = mutableListOf(Route(Page.HOME))
-    val route get() = routes.last()
-    var generation = 0
-        private set
-    var draft = ""
-    var result = ""
-    var fromChinese = false
-    var manual = false
-    var offline = false
-    var offset = 0
-    var cancelBusy: (() -> Unit)? = null
+    private lateinit var message: TextView
+    private lateinit var input: EditText
+    private lateinit var results: LinearLayout
+    private var books = emptyList<Book>()
+    private var configuring = false
+    private var query = ""
+    private var entry: Entry? = null
     private var listening = false
-    private val observeExit = OnBackInvokedCallback { speech.stop(); translations.cancel() }
+
+    private val observeExit = OnBackInvokedCallback { stopAudio(); cancel() }
     private val back = object : OnBackAnimationCallback {
         override fun onBackProgressed(event: BackEvent) {
             val sign = if (event.swipeEdge == BackEvent.EDGE_RIGHT) -1 else 1
-            scroller.translationX = dp(42) * event.progress * sign
-            scroller.alpha = 1f - event.progress * .24f
+            scroll.translationX = dp(38) * event.progress * sign
+            scroll.alpha = 1f - event.progress * .2f
         }
         override fun onBackCancelled() {
-            scroller.animate().translationX(0f).alpha(1f).setDuration(130).start()
+            scroll.animate().translationX(0f).alpha(1f).setDuration(145).start()
         }
-        override fun onBackInvoked() { pop() }
+        override fun onBackInvoked() {
+            if (configuring) home() else {
+                query = input.text.toString()
+                entry = null
+                home()
+            }
+        }
+    }
+
+    private fun listen(enabled: Boolean) {
+        if (listening == enabled) return
+        listening = enabled
+        if (enabled) onBackInvokedDispatcher.registerOnBackInvokedCallback(
+            OnBackInvokedDispatcher.PRIORITY_DEFAULT,back)
+        else onBackInvokedDispatcher.unregisterOnBackInvokedCallback(back)
     }
 
     override fun onCreate(state: Bundle?) {
@@ -72,253 +70,335 @@ class MainActivity : Ui() {
         val root = col().apply {
             setBackgroundColor(ink.paper)
             isFocusableInTouchMode = true
-            setOnApplyWindowInsetsListener { v, insets ->
+            setOnApplyWindowInsetsListener { view, insets ->
                 val safe = insets.getInsets(WindowInsets.Type.systemBars() or
                     WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
-                v.setPadding(safe.left,safe.top,safe.right,safe.bottom)
-                if (::nav.isInitialized)
-                    nav.visibility = if (insets.isVisible(WindowInsets.Type.ime())) View.GONE else View.VISIBLE
+                view.setPadding(safe.left,safe.top,safe.right,safe.bottom)
                 insets
             }
         }
-        val limit = min(dp(930), resources.displayMetrics.widthPixels)
-        scroller = root.put(ScrollView(this).apply {
-            isVerticalScrollBarEnabled = false
+        scroll = root.put(ScrollView(this).apply {
             overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
+            isVerticalScrollBarEnabled = false
         },h=0,flex=1f)
         val frame = FrameLayout(this)
-        scroller.addView(frame,FrameLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT))
+        scroll.addView(frame,FrameLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT))
         content = col()
-        val gutter = if (roomy) 30 else if (screen < 360) 14 else 20
-        content.pad(gutter,8,gutter,26)
-        frame.addView(content,FrameLayout.LayoutParams(if (roomy && screen > 940) limit else MATCH_PARENT,
-            WRAP_CONTENT,Gravity.CENTER_HORIZONTAL))
-        root.rule(0)
-        nav = root.put(row())
-        nav.setBackgroundColor(ink.card)
+        val gutter = if (screen < 360) 16 else if (wide) 32 else 24
+        content.pad(gutter,14,gutter,30)
+        frame.addView(content,FrameLayout.LayoutParams(
+            if (screen > 980) dp(930) else MATCH_PARENT, WRAP_CONTENT,Gravity.CENTER_HORIZONTAL))
         setContentView(root)
         onBackInvokedDispatcher.registerOnBackInvokedCallback(
             OnBackInvokedDispatcher.PRIORITY_SYSTEM_NAVIGATION_OBSERVER,observeExit)
-        offline = prefs.getBoolean("offline", false)
-        if (state != null) {
-            val pages = state.getStringArrayList("pages").orEmpty()
-            val keys = state.getStringArrayList("keys").orEmpty()
-            if (pages.isNotEmpty()) {
-                routes.clear()
-                pages.forEachIndexed { index, page -> routes.add(Route(Page.valueOf(page),keys[index])) }
-            }
-            draft = state.getString("draft","")
-            result = state.getString("result","")
-            fromChinese = state.getBoolean("cn")
-            manual = state.getBoolean("manual")
-            offset = state.getInt("offset")
-        } else acceptText(intent)
-        render()
+        if (state == null) receive(intent) else {
+            query = state.getString("query","")
+            entry = lastNonConfigurationInstance as? Entry
+            if (access.code == null || state.getBoolean("settings")) setup() else home()
+        }
     }
 
-    override fun onSaveInstanceState(out: Bundle) {
-        super.onSaveInstanceState(out)
-        out.putStringArrayList("pages",ArrayList(routes.map { it.page.name }))
-        out.putStringArrayList("keys",ArrayList(routes.map { it.key }))
-        out.putString("draft",draft)
-        out.putString("result",result.take(16000))
-        out.putBoolean("cn",fromChinese)
-        out.putBoolean("manual",manual)
-        out.putInt("offset",offset)
+    override fun onRetainNonConfigurationInstance(): Any? = entry
+
+    override fun onSaveInstanceState(state: Bundle) {
+        state.putBoolean("settings", configuring)
+        state.putString("query", if (configuring) query else input.text.toString().take(96))
+        super.onSaveInstanceState(state)
     }
 
-    override fun onNewIntent(value: Intent) {
-        super.onNewIntent(value)
-        setIntent(value)
-        acceptText(value)
-        render()
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action in listOf(Intent.ACTION_SEND, Intent.ACTION_PROCESS_TEXT)) receive(intent)
     }
 
-    private fun acceptText(intent: Intent) {
-        val key = when (intent.action) {
-            Intent.ACTION_PROCESS_TEXT -> Intent.EXTRA_PROCESS_TEXT
+    private fun receive(intent: Intent) {
+        val name = when (intent.action) {
             Intent.ACTION_SEND -> Intent.EXTRA_TEXT
-            else -> return
+            Intent.ACTION_PROCESS_TEXT -> Intent.EXTRA_PROCESS_TEXT
+            else -> null
         }
-        val text = runCatching { intent.getCharSequenceExtra(key)?.toString() }.getOrNull()?.trim().orEmpty()
-        if (text.isEmpty()) return
-        routes.clear()
-        routes.add(Route(Page.HOME))
-        if (sentence(text)) {
-            setSource(text)
-            routes.add(Route(Page.TRANSLATE))
-        } else routes.add(Route(Page.LOOKUP,text))
+        val shared = name?.let { intent.getCharSequenceExtra(it)?.toString()?.trim() }.orEmpty()
+        query = shared.takeIf(::validWord).orEmpty()
+        entry = null
+        if (access.code == null) setup() else home()
+        if (name != null && query.isEmpty()) status("请选择单词或短语")
     }
 
-    fun sentence(text: String) = text.length > 96 || text.contains('\n') ||
-        text.any { it in "。！？，?!" } || (text.endsWith('.') && text.contains(' ')) ||
-        text.count { it == ' ' } >= 4 ||
-        (containsHan(text) && text.length > 16)
-
-    fun setSource(text: String) {
-        draft = text.take(3000)
-        if (draft.length != text.length) toast("已保留前 3000 个字符")
-        fromChinese = detectChinese(draft)
-        manual = false
-        result = ""
+    private fun hideKeyboard() {
+        currentFocus?.let { getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(it.windowToken,0) }
+        content.rootView.requestFocus()
     }
 
-    fun openText(text: String) {
-        if (text.isBlank()) return
-        if (sentence(text.trim())) {
-            setSource(text.trim())
-            go(Page.TRANSLATE)
-        } else go(Page.LOOKUP,text.trim())
-    }
-
-    fun go(page: Page, key: String = "", root: Boolean = false) {
-        offset = 0
-        val next = Route(page,key)
-        if (root) {
-            routes.clear()
-            routes.add(Route(Page.HOME))
-        }
-        if (next != route) {
-            if (page == Page.LOOKUP && route.page == page) routes.removeAt(routes.lastIndex)
-            if (routes.size >= 9) routes.removeAt(1)
-            routes.add(next)
-        }
-        render()
-    }
-    private fun pop() {
-        if (routes.size > 1) routes.removeAt(routes.lastIndex)
-        render()
-    }
-
-    fun render() {
-        generation++
-        hideInput()
-        cancelBusy = null
-        translations.cancel()
-        speech.stop()
-        scroller.animate().cancel()
-        scroller.translationX = 0f
-        scroller.alpha = 1f
-        scroller.scrollTo(0,0)
+    private fun header(settings: Boolean) {
+        hideKeyboard()
+        cancel()
+        stopAudio()
+        dialog?.dismiss()
+        configuring = settings
         content.removeAllViews()
-        if (listening != (routes.size > 1)) {
-            listening = !listening
-            if (listening) onBackInvokedDispatcher.registerOnBackInvokedCallback(
-                OnBackInvokedDispatcher.PRIORITY_DEFAULT,back)
-            else onBackInvokedDispatcher.unregisterOnBackInvokedCallback(back)
-        }
-        header()
-        navigation()
-        when (route.page) {
-            Page.HOME, Page.LOOKUP -> dictionaryView(content)
-            Page.TRANSLATE -> translateView(content)
-            Page.STARS, Page.RECENT -> libraryView(content,route.page == Page.STARS)
-            Page.TOPIC -> topicView(content,route.key)
-            Page.SETTINGS -> settingsView(content)
-        }
-    }
-
-    private fun header() {
+        scroll.animate().cancel()
+        scroll.translationX = 0f
+        scroll.alpha = 1f
+        scroll.scrollTo(0,0)
         val bar = content.put(row())
-        if (route.page in listOf(Page.TOPIC,Page.SETTINGS,Page.LOOKUP))
-            bar.tool("back","返回",ink.text,23,42) { pop() }
-        else if (route.page == Page.HOME) {
-            bar.put(ImageView(this).apply { setImageResource(R.mipmap.ic_launcher) },37,37,right=9)
+        if (settings && access.code != null) {
+            bar.put(icon("back").tap("返回查词") { home() },48,48)
+            bar.put(label("词典设置",21,ink.text,true),0,flex=1f,left=4)
+        } else {
+            bar.put(icon("book",ink.onAccent).apply { background = box(ink.accent,13) },40,40)
+            bar.put(label("词澜",24,ink.text,true),WRAP_CONTENT,left=11)
+            bar.put(label("Collins Dictionary",13,ink.sub),0,flex=1f,left=10)
+            if (!settings) bar.put(icon("key").tap("词典设置") {
+                query = input.text.toString().trim().take(96)
+                setup()
+            },48,48)
         }
-        val title = when (route.page) {
-            Page.TRANSLATE -> "中英互译"
-            Page.STARS -> "生词本"
-            Page.RECENT -> "历史记录"
-            Page.TOPIC -> fieldName(route.key)
-            Page.SETTINGS -> "设置"
-            else -> "词澜"
-        }
-        bar.put(label(title,if (route.page == Page.HOME) 23 else 21,ink.text,true),0,flex=1f)
-        stopButton = bar.tool("stop","停止朗读",ink.accent,23) { speech.stop() }.apply { visibility = View.GONE }
-        if (route.page != Page.SETTINGS) {
-            bar.tool("sliders","设置",ink.text) { go(Page.SETTINGS) }
-        }
-        content.gap(12)
+        listen(if (settings) access.code != null else entry != null)
     }
 
-    private fun navigation() {
-        nav.removeAllViews()
-        val tabs = listOf(Triple(Page.HOME,"book","查词"), Triple(Page.TRANSLATE,"translate","翻译"),
-            Triple(Page.STARS,"save","生词本"),Triple(Page.RECENT,"recent","历史"))
-        val visible = routes.lastOrNull { r -> tabs.any { it.first == r.page } }?.page
-        for ((page,icon,title) in tabs) {
-            val active = page == visible
-            val tint = if (active) ink.accent else ink.hint
-            val tab = nav.put(col(),0,flex=1f)
-            tab.pad(0,8,0,7)
-            tab.gravity = Gravity.CENTER_HORIZONTAL
-            val image = tab.put(icon(icon,tint,22),56,30)
-            if (active) image.background = box(ink.mint,15)
-            tab.words(title,12,tint,active,3).gravity = Gravity.CENTER
-            tab.isSelected = active
-            tab.tap(title) { go(page,root=true) }
+    private fun illustratedForm(): LinearLayout {
+        val slot = content.put(if (wide) row() else col(),top=if (wide) 22 else 30)
+        val art = Landscape(this)
+        if (wide) {
+            slot.put(art,0,208,1f,right=30)
+            return slot.put(col(),0,flex=1.16f)
+        }
+        slot.put(art,h=(screen * .41f).toInt().coerceIn(126,216))
+        return slot.put(col(),top=28)
+    }
+
+    private fun status(value: String = "", problem: Boolean = true) {
+        message.text = value
+        message.setTextColor(if (problem) ink.error else ink.accent)
+        message.visibility = if (value.isBlank()) View.GONE else View.VISIBLE
+    }
+
+    private fun LinearLayout.statusLine() {
+        message = words("",14,top=10).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            visibility = View.GONE
         }
     }
 
-    fun <T> load(read: (Dictionary) -> T, applyValue: (T) -> Unit) {
-        val id = generation
+    private fun setup() {
+        header(true)
+        val replacing = access.code != null
+        val form = if (replacing) content.put(col(),top=26) else illustratedForm()
+        form.words(if (replacing) "更换 API 密钥" else "连接柯林斯词典",26,ink.text,true)
+        form.words(if (replacing) "当前词典 · " + currentName() else
+            "输入 Collins 发给你的 API 密钥，即可使用已授权的词典在线查词。",15,ink.sub,top=10)
+        if (!replacing && query.isNotEmpty()) form.words("待查询  ·  $query",16,ink.accent,true,12)
+        val group = form.put(row(),top=22)
+        group.background = box(ink.field,20)
+        group.pad(17,5,14,5)
+        group.minimumHeight = dp(60)
+        group.put(icon("key",ink.sub),23,23,right=12)
+        input = group.put(field(true),0,flex=1f)
+        input.setOnEditorActionListener { _,_,event ->
+            if (event == null || event.action == KeyEvent.ACTION_DOWN) connect()
+            true
+        }
+        form.statusLine()
+        form.put(button(if (replacing) "验证并更换" else "连接词典","arrow",true,::connect),top=16)
+        form.put(label("申请 Collins API 密钥  ↗",15,ink.accent,true).apply {
+            gravity = Gravity.CENTER
+            minimumHeight = dp(52)
+            tap("申请 Collins API 密钥") {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(APPLY))) }
+                    .onFailure { status("无法打开网页，请先安装浏览器") }
+            }
+        },top=5)
+        form.words("密钥在本机加密保存，仅用于访问 Collins。",13,ink.sub,top=8)
+            .gravity = Gravity.CENTER
+        if (replacing) form.put(label("移除密钥",15,ink.error,true).apply {
+            gravity = Gravity.CENTER
+            minimumHeight = dp(50)
+            tap("移除密钥") {
+                dialog = AlertDialog.Builder(this@MainActivity).setTitle("移除本机密钥？")
+                    .setMessage("下次查词需要重新连接 Collins。")
+                    .setNegativeButton("取消",null).setPositiveButton("移除") { _,_ ->
+                        cancel()
+                        runCatching { access.forget() }
+                        books = emptyList()
+                        entry = null
+                        query = ""
+                        setup()
+                    }.show()
+            }
+        },top=16)
+    }
+
+    private fun connect() {
+        if (loading) return
+        val key = input.text.toString().trim()
+        if (!validKey(key)) return status("请输入有效的 Collins API 密钥")
+        hideKeyboard()
+        request("正在验证密钥…",{ api.books(key) }) { list ->
+            val selected = list.firstOrNull { it.code == access.code }
+                ?: list.firstOrNull { it.code == "english" } ?: list.first()
+            try {
+                access.save(key,selected.code)
+            } catch (_: Exception) {
+                status("本机密钥存储不可用，请解锁设备后重试")
+                return@request
+            }
+            input.text.clear()
+            books = list
+            entry = null
+            home()
+        }
+    }
+
+    private fun currentName() = books.firstOrNull { it.code == access.code }?.name ?: access.code.orEmpty()
+
+    private fun home() {
+        header(false)
+        val form = if (entry == null) illustratedForm() else content.put(col(),top=12)
+        if (entry == null) form.words("查词",27,ink.text,true)
+        val selector = form.put(row(),top=4)
+        selector.minimumHeight = dp(48)
+        selector.put(label(currentName(),15,ink.accent,true),0,flex=1f)
+        selector.put(icon("down"),22,22)
+        selector.tap("切换词典") {
+            if (books.isNotEmpty()) choose(books)
+            else request("正在获取词典…",{ api.books(access.read()) },::choose)
+        }
+        val group = form.put(row(),top=4)
+        group.background = box(ink.field,32)
+        group.pad(20,6,6,6)
+        input = group.put(field(false),0,flex=1f)
+        input.setText(query)
+        input.setSelection(query.length)
+        input.setOnEditorActionListener { _,_,event ->
+            if (event == null || event.action == KeyEvent.ACTION_DOWN) search()
+            true
+        }
+        group.put(icon("close",ink.sub).tap("清空") {
+            cancel()
+            stopAudio()
+            query = ""
+            entry = null
+            input.text.clear()
+            results.removeAllViews()
+            status()
+            listen(false)
+            input.requestFocus()
+            getSystemService(InputMethodManager::class.java)?.showSoftInput(input,0)
+        },46,48)
+        group.put(icon("find",ink.onAccent).apply { background = box(ink.accent,24) }.tap("查询",::search),48,48)
+        form.statusLine()
+        results = content.put(col())
+        entry?.let { article(results,it) }
+        if (entry == null) {
+            form.words("查词时会将输入内容发送至 Collins。",13,ink.sub,top=16)
+            content.words(CREDIT,11,ink.sub,top=36).gravity = Gravity.CENTER
+        }
+    }
+
+    private fun choose(list: List<Book>) {
+        books = list
+        dialog = AlertDialog.Builder(this).setTitle("选择 Collins 词典")
+            .setSingleChoiceItems(list.map { it.name }.toTypedArray(), list.indexOfFirst { it.code == access.code }) { d,i ->
+                d.dismiss()
+                if (access.code != list[i].code) {
+                    query = input.text.toString().trim().take(96)
+                    access.select(list[i].code)
+                    entry = null
+                    home()
+                }
+            }.setNegativeButton("取消",null).show()
+    }
+
+    private fun search() {
+        if (loading) return
+        val term = input.text.toString().trim()
+        if (!validWord(term)) return status("请输入单词或短语")
+        val code = access.code ?: return setup()
+        stopAudio()
+        hideKeyboard()
+        query = term
+        entry = null
+        results.removeAllViews()
+        request("正在查询 Collins…",{ api.lookup(access.read(),code,term) }) {
+            entry = it
+            home()
+        }
+    }
+
+    fun retrieveAudio(id: String, done: (List<Sound>) -> Unit) {
+        val code = access.code ?: return
+        request("正在获取录音…",{ api.sounds(access.read(),code,id) },done)
+    }
+
+    private fun <T> request(title: String, work: () -> T, done: (T) -> Unit) {
+        if (loading) return
+        val token = ++generation
+        loading = true
+        input.isEnabled = false
+        status(title,false)
         io.execute {
-            val answer = runCatching { read(source.dictionary) }
-            main.post {
-                if (generation == id && !isDestroyed) answer.fold(applyValue) {
-                    toast("无法读取本机词库，请检查安装包是否完整")
+            val result = runCatching(work)
+            runOnUiThread {
+                if (token != generation || isDestroyed || isFinishing) return@runOnUiThread
+                loading = false
+                input.isEnabled = true
+                status()
+                result.fold(done) { failure ->
+                    status((failure as? Notice)?.detail ?: "请求未完成，请检查密钥设置后重试")
                 }
             }
         }
     }
 
-    fun speak(word: String, region: String = accent) = speech.play(word,region,speed)
-    fun toast(message: String) = Toast.makeText(this,message,Toast.LENGTH_SHORT).show()
-    fun hideInput() {
-        currentFocus?.clearFocus()
-        window.insetsController?.hide(WindowInsets.Type.ime())
-    }
-    fun browse(url: String) {
-        runCatching { startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url))) }.onFailure { toast("请先安装浏览器") }
-    }
-    fun copy(text: String) {
-        getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("词澜",text))
+    private fun cancel() {
+        generation++
+        if (loading) {
+            loading = false
+            input.isEnabled = true
+            status()
+            io.queue.clear()
+            http.cancel()
+        }
     }
 
-    fun feedback(view: View) {
-        if (!prefs.getBoolean("buzz",true) || !view.isHapticFeedbackEnabled) return
-        val motor = getSystemService(Vibrator::class.java)
-        val enabled = Settings.System.getInt(contentResolver,Settings.System.HAPTIC_FEEDBACK_ENABLED,1) != 0
-        if (!enabled) return
-        val done = runCatching {
-            if (motor?.areEnvelopeEffectsSupported() != true) return@runCatching false
-            val effect = VibrationEffect.BasicEnvelopeBuilder()
-                .addControlPoint(.45f,.70f,14L)
-                .addControlPoint(.22f,.58f,12L)
-                .addControlPoint(0f,.42f,16L).build()
-            motor.vibrate(effect,VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
-            true
-        }.getOrDefault(false)
-        if (!done) view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+    fun play(source: Sound) {
+        stopAudio()
+        val audio = MediaPlayer()
+        player = audio
+        status("正在加载 Collins 录音…",false)
+        runCatching {
+            audio.setAudioAttributes(AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            audio.setOnPreparedListener { if (player === it) { status(); it.start() } }
+            audio.setOnCompletionListener { if (player === it) stopAudio() }
+            audio.setOnErrorListener { sound,_,_ ->
+                if (player === sound) { stopAudio(); status("Collins 录音暂时无法播放") }
+                true
+            }
+            // Playback never receives the API key. Only allow prevalidated publisher MP3 URLs.
+            audio.setDataSource(source.url)
+            audio.prepareAsync()
+        }.onFailure { stopAudio(); status("Collins 录音暂时无法播放") }
+    }
+
+    private fun stopAudio() {
+        player?.release()
+        player = null
     }
 
     override fun onStop() {
-        speech.close()
-        translations.cancel()
-        cancelBusy?.invoke()
-        cancelBusy = null
+        if (player != null) status()
+        stopAudio()
         super.onStop()
     }
 
     override fun onDestroy() {
-        generation++
-        if (listening) onBackInvokedDispatcher.unregisterOnBackInvokedCallback(back)
+        dialog?.dismiss()
+        cancel()
+        stopAudio()
+        io.shutdownNow()
+        listen(false)
         onBackInvokedDispatcher.unregisterOnBackInvokedCallback(observeExit)
-        translations.close()
-        speech.close()
-        main.removeCallbacksAndMessages(null)
-        io.execute { source.close(); library.close() }
-        io.shutdown()
         super.onDestroy()
     }
 }

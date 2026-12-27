@@ -1,6 +1,6 @@
 <resources>
-    <color name="brand">#106B61</color>
-    <color name="canvas">#F6F8F6</color>
+    <color name="brand">@android:color/system_primary_light</color>
+    <color name="canvas">@android:color/system_surface_light</color>
     <style name="Cilan" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">@color/brand</item>

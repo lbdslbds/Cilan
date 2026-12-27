@@ -61,54 +61,19 @@ def memory(name):
     print(name, val, "KiB PSS", flush=True)
 
 
-def share_sample():
-    sample = "I love reading."
-    shell("am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "text/plain",
-          "--es", "android.intent.extra.TEXT", "'I love reading.'", "-n", COMPONENT)
-    find(sample)
-
-
-def translate_sample():
-    # Opt-in via the commit message. No real user data or credentials enter this test.
-    share_sample()
-    find("开始翻译", True)
-    find("同意并翻译", True)
-    try:
-        find("译文", tries=6)
-    except AssertionError:
-        capture("translation-provider")
-        ui = (OUT / "latest.xml").read_text()
-        if not any(m in ui for m in ["连接超时", "未获得译文", "免费额度已用完"]):
-            raise
-        print("::warning::The public translation service was unavailable. See translation-provider.png")
-        return
-    memory("06a-translation")
-    capture("06a-translation")
-    find("交换翻译方向", True)
-    find("开始翻译", True)
-    find("译文", tries=6)
-    capture("06b-reverse")
-
-
-def local_services():
-    # Run independently, even if the public service is offline or out of quota.
-    share_sample()
-    find("朗读原文", True)
-    time.sleep(5)
-    capture("06c-speech")
-    memory("06c-speech")
-    if "请检查语音包" in (ET.tostring(tree(), encoding="unicode")):
-        print("The emulator reported a missing offline English voice.")
-        find("关闭", True)
-    find("本机翻译", True)
-    find("开始翻译", True)
-    time.sleep(13)
-    capture("06d-offline")
-    find("翻译原文")
-    ui = (OUT / "latest.xml").read_text()
-    assert "译文" in ui or "用其他应用翻译" in ui, "Neither translation nor fallback was offered"
-    print("Offline service:", "manual alternative shown" if "用其他应用翻译" in ui else "returned a result")
-    memory("06d-offline")
+def flow_test():
+    # A separate instrumentation APK injects synthetic JSON. This never touches the release package.
+    for pattern in ("debug/*.apk", "androidTest/debug/*.apk"):
+        apk, = Path("app/build/outputs/apk").glob(pattern)
+        adb("install", "-r", str(apk), timeout=100)
+    output = adb("shell", "am", "instrument", "-w",
+                 PKG + ".debug.test/" + PKG + ".FlowTest", timeout=95)
+    print(output)
+    assert "COLLINS_FLOW_OK" in output, output
+    for name in ("05-search", "06-article"):
+        shot = adb("exec-out", "run-as", PKG + ".debug", "cat", "files/" + name + ".png", raw=True)
+        assert shot.startswith(b"\x89PNG")
+        (OUT / (name + ".png")).write_bytes(shot)
 
 
 def run():
@@ -119,55 +84,44 @@ def run():
     shell("input", "keyevent", "82")
     shell("cmd", "uimode", "night", "no")
     shell("am", "start", "-W", "-S", "-n", COMPONENT)
-    time.sleep(5)
-    memory("01-home")
-    capture("01-home")
-    find("查词输入框", True)
-    shell("input", "text", "protien")
-    shell("input", "keyevent", "66")
-    time.sleep(1)
-    capture("02-spelling")
-    find("纠正为 protein", True)
-    find("protein")
-    memory("03-protein")
-    capture("03-protein")
-    find("加入生词本", True)
-    find("移出生词本")
-    find("生词本", True)
-    find("protein")
-    capture("04-library")
+    time.sleep(4)
+    find("连接词典")
+    memory("01-start")
+    capture("01-start")
+    ui = tree()
+    assert any(node.get("password") == "true" for node in ui.iter())
+    assert not any(x in ET.tostring(ui, encoding="unicode") for x in
+                   ("每日一词", "生词本", "专题词库", "本地朗读", "翻译", "纠正为"))
+    find("连接词典", True)
+    find("请输入有效的 Collins API 密钥")
+    shell("am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "text/plain",
+          "--es", "android.intent.extra.TEXT", "'This is a long sentence for validation.'", "-n", COMPONENT)
+    find("请选择单词或短语")
     select("algorithm")
-    find("algorithm")
-    capture("05-shared")
-    shell("input", "keyevent", "4")
-    find("查词输入框")
-    find("翻译", True)
-    find("翻译原文")
-    capture("06-translate")
-    memory("06-translate")
-    if os.environ.get("LIVE_TRANSLATION") == "true":
-        translate_sample()
-    local_services()
-    for term in ["memory", "research", "hypothesis", "water", "dictionary", "apple", "neuron", "algorithm"]:
-        select(term)
-    time.sleep(3)
-    memory("07-repeated")
+    find("待查询  ·  algorithm")
+    capture("02-shared")
+    memory("02-shared")
     shell("cmd", "uimode", "night", "yes")
     time.sleep(2)
-    find("algorithm")
-    capture("08-night")
+    find("连接词典")
+    capture("03-dark")
+    memory("03-dark")
     shell("cmd", "window", "user-rotation", "lock", "1")
     time.sleep(3)
-    capture("09-wide")
-    find("algorithm")
+    find("待查询  ·  algorithm")
+    capture("04-wide")
+    memory("04-wide")
     shell("input", "keyevent", "3")
-    time.sleep(3)
+    time.sleep(2)
     services = shell("dumpsys", "activity", "services", PKG)
     assert "ServiceRecord{" not in services, services
-    print("No resident Android service")
+    shell("cmd", "window", "user-rotation", "lock", "0")
+    shell("cmd", "uimode", "night", "no")
+    time.sleep(2)
+    flow_test()
     summary = ["## Android 16 · x86_64 emulator", "", "Screen | PSS (KiB) | PSS (MiB)",
                "---|---:|---:"] + [f"{label} | {val} | {val/1024:.1f}" for label, val in samples]
-    summary += ["", "App process only. Snapshot measurements, not peak RAM or hardware results."]
+    summary += ["", "Release setup screen only. Snapshots exclude the separate debug test and live API requests."]
     report = "\n".join(summary) + "\n"
     (OUT / "summary.md").write_text(report)
     if os.environ.get("GITHUB_STEP_SUMMARY"):

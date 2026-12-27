@@ -7,42 +7,57 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.text.Editable
-import android.text.TextWatcher
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.*
-import android.widget.*
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.R.color as C
+
+class Ink(ui: Ui) {
+    private fun Ui.tone(light: Int, dark: Int) = getColor(if (night) dark else light)
+    val paper = ui.tone(C.system_surface_light, C.system_surface_dark)
+    val card = ui.tone(C.system_surface_container_low_light, C.system_surface_container_low_dark)
+    val field = ui.tone(C.system_surface_container_high_light, C.system_surface_container_high_dark)
+    val text = ui.tone(C.system_on_surface_light, C.system_on_surface_dark)
+    val sub = ui.tone(C.system_on_surface_variant_light, C.system_on_surface_variant_dark)
+    val accent = ui.tone(C.system_primary_light, C.system_primary_dark)
+    val onAccent = ui.tone(C.system_on_primary_light, C.system_on_primary_dark)
+    val tint = ui.tone(C.system_primary_container_light, C.system_primary_container_dark)
+    val onTint = ui.tone(C.system_on_primary_container_light, C.system_on_primary_container_dark)
+    val second = ui.tone(C.system_secondary_light, C.system_secondary_dark)
+    val third = ui.tone(C.system_tertiary_light, C.system_tertiary_dark)
+    val error = ui.tone(C.system_error_light, C.system_error_dark)
+}
 
 abstract class Ui : Activity() {
-    val night get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-    val ink by lazy { Ink(night) }
+    val night get() = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+        Configuration.UI_MODE_NIGHT_YES
+    val ink by lazy { Ink(this) }
     val screen get() = resources.configuration.screenWidthDp
-    val roomy get() = screen >= 720
-    val bigType get() = resources.configuration.fontScale > 1.18f
+    val wide get() = screen >= 700 && resources.configuration.fontScale < 1.3f
     fun dp(n: Int) = if (n <= 0) n else (n * resources.displayMetrics.density + .5f).toInt()
 
-    fun box(fill: Int, round: Int = 18, stroke: Int = 0) = GradientDrawable().apply {
+    fun box(fill: Int, round: Int = 20) = GradientDrawable().apply {
         setColor(fill)
         cornerRadius = dp(round).toFloat()
-        if (stroke != 0) setStroke(dp(1), stroke)
     }
 
     fun View.pad(x: Int, y: Int = x, end: Int = x, bottom: Int = y) = setPadding(dp(x),dp(y),dp(end),dp(bottom))
 
-    fun <T : View> T.tap(description: String? = null, action: () -> Unit): T = apply {
-        if (description != null) contentDescription = description
+    fun <T : View> T.tap(description: String, action: () -> Unit): T = apply {
+        contentDescription = description
         isFocusable = true
         setOnClickListener { action() }
-        foreground = RippleDrawable(ColorStateList.valueOf(0x22679f92), null, box(Color.WHITE, 16))
+        val shade = Color.argb(38, Color.red(ink.text), Color.green(ink.text), Color.blue(ink.text))
+        foreground = RippleDrawable(ColorStateList.valueOf(shade), null, box(Color.WHITE, 24))
     }
 
     fun row() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
     fun col() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-    fun panel(shade: Int = ink.card, inset: Int = 18) = col().apply {
-        background = box(shade, 20)
-        pad(inset)
-    }
     fun <T : View> LinearLayout.put(v: T, w: Int = MATCH_PARENT, h: Int = WRAP_CONTENT,
                                   flex: Float = 0f, top: Int = 0, left: Int = 0, right: Int = 0): T {
         val params = LinearLayout.LayoutParams(dp(w), dp(h), flex)
@@ -58,68 +73,41 @@ abstract class Ui : Activity() {
             setTextColor(shade)
             if (bold) typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             includeFontPadding = false
-            setLineSpacing(0f, 1.14f)
+            setLineSpacing(0f, 1.16f)
             gravity = Gravity.CENTER_VERTICAL
         }
 
     fun LinearLayout.words(value: String, size: Int = 15, shade: Int = ink.text,
                           bold: Boolean = false, top: Int = 0) = put(label(value,size,shade,bold),top=top)
-    fun LinearLayout.rule(top: Int = 12) = put(View(this@Ui).apply { setBackgroundColor(ink.border) },h=1,top=top)
-    fun LinearLayout.gap(height: Int) = put(Space(this@Ui),h=height)
-    fun LinearLayout.section(title: String, other: String = "", action: () -> Unit = {}) {
-        val bar = put(row(), top=13)
-        bar.minimumHeight = dp(46)
-        bar.put(label(title,18,ink.text,true),0,flex=1f)
-        if (other.isNotEmpty()) bar.put(label(other,13,ink.accent,true).apply {
-            minimumHeight = dp(46); pad(8,0,2,0); tap(action=action)
-        },WRAP_CONTENT)
-    }
-
-    fun icon(which: String, shade: Int = ink.accent, size: Int = 22) = Glyph(this,which,shade,size)
-    fun LinearLayout.tool(which: String, desc: String, shade: Int = ink.accent, size: Int = 22,
-                          side: Int = 46, action: () -> Unit): Glyph =
-        put(icon(which,shade,size).tap(desc, action),side,side)
-
-    fun pill(text: String, symbol: String = "", fill: Int = ink.mint, shade: Int = ink.accent,
-             height: Int = 44, action: () -> Unit) = row().apply {
-        minimumHeight = dp(height)
-        gravity = Gravity.CENTER
-        background = box(fill, 14)
-        pad(12,8)
-        if (symbol.isNotEmpty()) put(icon(symbol,shade,18),20,22,right=5)
-        put(label(text,14,shade,true).apply { gravity = Gravity.CENTER },WRAP_CONTENT)
-        tap(text,action)
-    }
-
-    fun LinearLayout.listing(title: String, subtitle: String, action: () -> Unit) {
-        val bar = put(row())
-        bar.pad(2,12)
-        val pair = bar.put(col(),0,flex=1f)
-        pair.words(title,17,ink.text,true)
-        pair.words(subtitle,13,ink.subtle,top=4).apply {
-            maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
+    fun icon(which: String, shade: Int = ink.accent) = Glyph(this,which,shade)
+    fun button(title: String, symbol: String, primary: Boolean = false, action: () -> Unit): LinearLayout {
+        val shade = if (primary) ink.onAccent else ink.onTint
+        return row().apply {
+            minimumHeight = dp(50)
+            gravity = Gravity.CENTER
+            background = box(if (primary) ink.accent else ink.tint, 28)
+            pad(14,9)
+            put(icon(symbol,shade),21,21,right=8)
+            put(label(title,15,shade,true),WRAP_CONTENT)
+            tap(title,action)
         }
-        bar.put(icon("next",ink.hint,17),24,26,left=12)
-        bar.tap("$title，$subtitle",action)
     }
-
-    fun EditText.changes(listener: (String) -> Unit) {
-        addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
-            override fun afterTextChanged(s: Editable?) = listener(s?.toString().orEmpty())
-        })
-    }
-    fun field(value: String, placeholder: String) = EditText(this).apply {
+    fun field(secret: Boolean): EditText = EditText(this).apply {
         background = null
-        setTextColor(ink.text); setHintTextColor(ink.hint)
-        textSize = 17f
-        setText(value)
-        setSelection(value.length)
-        hint = placeholder
-        pad(0,5)
+        setSingleLine(true)
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or
+            if (secret) InputType.TYPE_TEXT_VARIATION_PASSWORD else InputType.TYPE_TEXT_VARIATION_NORMAL
+        typeface = Typeface.DEFAULT
+        setTextColor(ink.text)
+        setHintTextColor(ink.sub)
+        textSize = if (secret) 16f else 18f
+        hint = if (secret) "粘贴 Collins API 密钥" else "输入单词或短语"
+        contentDescription = if (secret) "API 密钥" else "查词输入框"
+        pad(0,8)
         isSaveEnabled = false
         importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-        imeOptions = android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
+        importantForContentCapture = View.IMPORTANT_FOR_CONTENT_CAPTURE_NO
+        imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING or EditorInfo.IME_FLAG_NO_EXTRACT_UI or
+            if (secret) EditorInfo.IME_ACTION_DONE else EditorInfo.IME_ACTION_SEARCH
     }
 }

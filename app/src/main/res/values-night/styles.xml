@@ -1,8 +1,8 @@
 <resources>
-    <color name="canvas">#101918</color>
+    <color name="canvas">@android:color/system_surface_dark</color>
     <style name="Cilan" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#83DFCE</item>
+        <item name="android:colorAccent">@android:color/system_primary_dark</item>
         <item name="android:windowBackground">@color/canvas</item>
         <item name="android:windowSplashScreenBackground">@color/canvas</item>
     </style>

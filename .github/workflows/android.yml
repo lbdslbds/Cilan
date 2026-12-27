@@ -26,8 +26,8 @@ jobs:
         run: |
           echo '81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
-      - name: Test dictionary and build optimized APK
-        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+      - name: Test Collins client and build optimized APK
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease assembleDebug assembleDebugAndroidTest
       - name: Check OS floor, sign temporary test APK
         run: |
           tools="$ANDROID_HOME/build-tools/36.0.0"
@@ -39,7 +39,8 @@ jobs:
           keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/test.p12" -storepass android -keypass android -keyalg RSA -keysize 2048 -alias test -validity 30 -dname "CN=Cilan CI (temporary)"
           "$tools/apksigner" sign --ks "$RUNNER_TEMP/test.p12" --ks-pass pass:android --out Cilan-test.apk Cilan-unsigned.apk
           "$tools/apksigner" verify --verbose Cilan-test.apk
-          cat app/build/dictionary/stats.json
+          if unzip -Z1 Cilan-unsigned.apk | grep -E '[.]clx$|^assets/'; then exit 1; fi
+          if grep -q 'TTS_SERVICE' badging.txt; then exit 1; fi
           sha256sum Cilan*.apk > sha256.txt
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
@@ -50,7 +51,6 @@ jobs:
             sha256.txt
             badging.txt
             app/build/outputs/mapping/release/mapping.txt
-            app/build/dictionary/stats.json
       - name: Enable hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -58,8 +58,6 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Android 16 device tests and PSS
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
-        env:
-          LIVE_TRANSLATION: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[translation-check]') }}
         with:
           api-level: 36
           target: google_apis
