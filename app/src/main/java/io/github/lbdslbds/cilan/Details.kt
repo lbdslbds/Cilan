@@ -119,7 +119,8 @@ private fun MainActivity.resultCard(root: LinearLayout, e: Entry) {
         example.words(e.example,17).setTextIsSelectable(true)
         example.words(e.translation,14,ink.subtle,top=7)
     }
-    val codes = mapOf("0" to "原形","s" to "复数或第三人称","i" to "现在分词","p" to "过去式",
+    val plural = if (e.meaning.startsWith("n.") && !e.meaning.contains("\nv")) "复数" else "复数或第三人称"
+    val codes = mapOf("0" to "原形","s" to plural,"i" to "现在分词","p" to "过去式",
         "d" to "过去分词","3" to "第三人称","r" to "比较级","t" to "最高级")
     val inflections = e.forms.split('/').mapNotNull { pair ->
         val code = pair.substringBefore(':')

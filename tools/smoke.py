@@ -61,6 +61,42 @@ def memory(name):
     print(name, val, "KiB PSS", flush=True)
 
 
+def translate_sample():
+    # Opt-in via the commit message. No real user data or credentials enter this test.
+    sample = "I love reading."
+    shell("am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "text/plain",
+          "--es", "android.intent.extra.TEXT", "'I love reading.'", "-n", COMPONENT)
+    find(sample)
+    find("开始翻译", True)
+    find("同意并翻译", True)
+    try:
+        find("译文", tries=6)
+    except AssertionError:
+        capture("translation-provider")
+        ui = (OUT / "latest.xml").read_text()
+        if not any(m in ui for m in ["连接超时", "未获得译文", "免费额度已用完"]):
+            raise
+        print("::warning::The public translation service was unavailable. See translation-provider.png")
+        return
+    memory("06a-translation")
+    capture("06a-translation")
+    find("交换翻译方向", True)
+    find("开始翻译", True)
+    find("译文", tries=6)
+    capture("06b-reverse")
+    find("朗读译文", True)
+    time.sleep(3)
+    capture("06c-speech")
+    memory("06c-speech")
+    if "请检查语音包" in (ET.tostring(tree(), encoding="unicode")):
+        find("关闭", True)
+    find("本机翻译", True)
+    find("开始翻译", True)
+    time.sleep(13)
+    capture("06d-offline")
+    find("翻译原文")
+
+
 def run():
     api = shell("getprop", "ro.build.version.sdk")
     print("System image", api, shell("getprop", "ro.product.cpu.abi"))
@@ -94,6 +130,9 @@ def run():
     find("翻译", True)
     find("翻译原文")
     capture("06-translate")
+    memory("06-translate")
+    if os.environ.get("LIVE_TRANSLATION") == "true":
+        translate_sample()
     for term in ["memory", "research", "hypothesis", "water", "dictionary", "apple", "neuron", "algorithm"]:
         select(term)
     time.sleep(3)

@@ -61,10 +61,19 @@ fun MainActivity.dictionaryView(root: LinearLayout) {
         clear.visibility = if (value.isEmpty()) View.GONE else View.VISIBLE
         pending?.let { main.removeCallbacks(it) }
         hits.removeAllViews()
-        val show = value.isNotBlank() && value != start
+        val show = value != start && (start.isNotEmpty() || value.isNotBlank())
         original.visibility = if (show) View.GONE else View.VISIBLE
         hits.visibility = if (show) View.VISIBLE else View.GONE
         if (!show) return@changes
+        if (value.isBlank()) {
+            hits.words("输入新词，或返回查看上一个词条。",14,ink.subtle)
+            hits.put(pill("恢复「$start」","back") {
+                input.setText(start)
+                input.setSelection(start.length)
+                hideInput()
+            },top=12)
+            return@changes
+        }
         val key = normalize(value)
         if (!sentence(value)) hits.put(pill("查询「$value」","search",ink.card,ink.accent,50) { openText(value) })
         hits.put(pill("中英互译","translate",ink.mint,ink.accent,48) {
@@ -105,7 +114,7 @@ private fun MainActivity.home(container: LinearLayout) {
     }
     val hero = first.put(col())
     hero.pad(20,17,20,18)
-    hero.background = Tide(night)
+    hero.background = Tide(night,bigType || screen < 400 || (roomy && screen < 870))
     val small = hero.put(row())
     small.put(icon("sun",ink.accent,17),18,21,right=6)
     small.put(label("每日一词",13,ink.accent,true),WRAP_CONTENT)

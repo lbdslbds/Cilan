@@ -151,7 +151,8 @@ class MainActivity : Ui() {
     }
 
     fun sentence(text: String) = text.length > 96 || text.contains('\n') ||
-        text.any { it in "。！？，?!" } || text.count { it == ' ' } >= 4 ||
+        text.any { it in "。！？，?!" } || (text.endsWith('.') && text.contains(' ')) ||
+        text.count { it == ' ' } >= 4 ||
         (containsHan(text) && text.length > 16)
 
     fun setSource(text: String) {

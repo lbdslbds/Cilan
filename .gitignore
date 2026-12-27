@@ -5,6 +5,7 @@
 local.properties
 /work/
 /outputs/
+/.signing/
 **/__pycache__/
 *.iml
 *.apk

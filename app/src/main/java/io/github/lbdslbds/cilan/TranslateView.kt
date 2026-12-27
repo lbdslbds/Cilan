@@ -152,7 +152,7 @@ fun MainActivity.translateView(root: LinearLayout) {
                     runTranslation()
                 }.show()
         } else runTranslation()
-    })
+    }.apply { contentDescription = "开始翻译" })
     edit.changes {
         translations.cancel()
         cancelBusy = null

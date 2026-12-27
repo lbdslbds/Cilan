@@ -107,7 +107,7 @@ class Glyph(context: Context, private val glyph: String, private val tint: Int, 
 }
 
 /** A resolution-independent landscape in the margin of the daily word. */
-class Tide(private val night: Boolean) : Drawable() {
+class Tide(private val night: Boolean, private val compact: Boolean) : Drawable() {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
     override fun draw(canvas: Canvas) {
@@ -120,7 +120,10 @@ class Tide(private val night: Boolean) : Drawable() {
         path.addRoundRect(0f,0f,w,h,23f,23f,Path.Direction.CW)
         canvas.clipPath(path)
         canvas.drawColor(color(if (night) "173932" else "DFF1EA"))
-        canvas.translate(w - 140f,0f)
+        if (compact) {
+            canvas.translate(w - 94f,0f)
+            canvas.scale(.68f,.68f)
+        } else canvas.translate(w - 140f,0f)
         fun fill(light: String, dark: String) {
             paint.style = Paint.Style.FILL
             paint.color = color(if (night) dark else light)

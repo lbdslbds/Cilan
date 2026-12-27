@@ -102,6 +102,7 @@ def terms():
         key = norm(word)
         assert key not in curated and category in ("学术", "生医", "技术", "通用"), line
         assert bool(quote) == bool(translated), line
+        assert uk.strip() and us.strip(), f"Missing paired IPA for {word}"
         curated[key] = fields
     return curated
 
@@ -161,8 +162,9 @@ def main():
             if row["tag"]:
                 rank = min(rank, 49000)
             add(key, word, meaning, rank, clean(row["exchange"])[:220])
-    for key in manual.keys() - rows.keys():
-        add(key, key, "", 80, "")
+    for key in manual:
+        if key not in rows:
+            add(key, key, "", 80, "")
     assert len(rows) > 500000 and len(reverse) > 200000
     assert len(words) > 18000 and stats["双音标"] > 25000
     for k in ("hello", "algorithm", "protein", "apple"):

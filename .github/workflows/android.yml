@@ -58,6 +58,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Android 16 device tests and PSS
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        env:
+          LIVE_TRANSLATION: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[translation-check]') }}
         with:
           api-level: 36
           target: google_apis

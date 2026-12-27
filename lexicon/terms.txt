@@ -32,144 +32,144 @@ abstract|学术|摘要；抽象的|ˈæbstrækt|ˈæbstrækt|The abstract summar
 hypothesis|学术|假设；有待检验的解释|haɪˈpɒθəsɪs|haɪˈpɑːθəsɪs
 methodology|学术|方法论；研究方法|ˌmeθəˈdɒlədʒi|ˌmeθəˈdɑːlədʒi
 analysis|学术|分析；解析|əˈnæləsɪs|əˈnæləsɪs
-analyze|学术|分析；剖析
-analyse|学术|分析；剖析
+analyze|学术|分析；剖析|ˈænəlaɪz|ˈænəlaɪz
+analyse|学术|分析；剖析|ˈænəlaɪz|ˈænəlaɪz
 significant|学术|显著的；重要的|sɪɡˈnɪfɪkənt|sɪɡˈnɪfɪkənt
-significantly|学术|显著地；明显地
-statistically significant|学术|具有统计学意义的
-statistical significance|学术|统计显著性；统计学意义
-regression|学术|回归；回归分析
-regression analysis|学术|回归分析
-correlation|学术|相关性；相关关系|||Correlation alone cannot establish causation.|仅凭相关性无法确定因果关系。
-causation|学术|因果关系
-variable|学术|变量；可变的
-parameter|学术|参数
-sample size|学术|样本量；样本大小
-confidence interval|学术|置信区间
-standard deviation|学术|标准差
-mean|学术|均值；平均数
-median|学术|中位数
-variance|学术|方差
-p-value|学术|P 值
-dataset|学术|数据集
+significantly|学术|显著地；明显地|sɪɡˈnɪfɪkəntli|sɪɡˈnɪfɪkəntli
+statistically significant|学术|具有统计学意义的|stəˈtɪstɪkli sɪɡˈnɪfɪkənt|stəˈtɪstɪkli sɪɡˈnɪfɪkənt
+statistical significance|学术|统计显著性；统计学意义|stəˈtɪstɪkəl sɪɡˈnɪfɪkəns|stəˈtɪstɪkəl sɪɡˈnɪfɪkəns
+regression|学术|回归；回归分析|rɪˈɡreʃən|rɪˈɡreʃən
+regression analysis|学术|回归分析|rɪˈɡreʃən əˈnæləsɪs|rɪˈɡreʃən əˈnæləsɪs
+correlation|学术|相关性；相关关系|ˌkɒrəˈleɪʃən|ˌkɔːrəˈleɪʃən|Correlation alone cannot establish causation.|仅凭相关性无法确定因果关系。
+causation|学术|因果关系|kɔːˈzeɪʃən|kɔːˈzeɪʃən
+variable|学术|变量；可变的|ˈveəriəbəl|ˈveriəbəl
+parameter|学术|参数|pəˈræmɪtə|pəˈræmətər
+sample size|学术|样本量；样本大小|ˈsɑːmpəl saɪz|ˈsæmpəl saɪz
+confidence interval|学术|置信区间|ˈkɒnfɪdəns ˈɪntəvəl|ˈkɑːnfɪdəns ˈɪntərvəl
+standard deviation|学术|标准差|ˌstændəd diːviˈeɪʃən|ˌstændərd diːviˈeɪʃən
+mean|学术|均值；平均数|miːn|miːn
+median|学术|中位数|ˈmiːdiən|ˈmiːdiən
+variance|学术|方差|ˈveəriəns|ˈveriəns
+p-value|学术|P 值|ˈpiː ˌvæljuː|ˈpiː ˌvæljuː
+dataset|学术|数据集|ˈdeɪtəset|ˈdeɪtəset
 data|学术|数据；资料|ˈdeɪtə|ˈdeɪtə
-citation|学术|引文；引用
-literature review|学术|文献综述
-peer review|学术|同行评审
-systematic review|学术|系统综述；系统评价
-meta-analysis|学术|荟萃分析；元分析
-empirical|学术|实证的；以观察或实验为依据的
-qualitative|学术|定性的；质性的
-quantitative|学术|定量的；量化的
-bias|学术|偏差；偏倚
-selection bias|学术|选择偏倚
-confounding factor|学术|混杂因素
-reproducibility|学术|可复现性；可重复性
-framework|学术|框架；理论体系
-limitation|学术|局限性；限制
-conclusion|学术|结论
-findings|学术|研究结果；发现
-thesis|学术|学位论文；论点
-manuscript|学术|手稿；论文稿件
-supplementary material|学术|补充材料
-principal component analysis|学术|主成分分析
-cross-sectional study|学术|横断面研究
-longitudinal study|学术|纵向研究
+citation|学术|引文；引用|saɪˈteɪʃən|saɪˈteɪʃən
+literature review|学术|文献综述|ˈlɪtrətʃə rɪˈvjuː|ˈlɪtərətʃər rɪˈvjuː
+peer review|学术|同行评审|ˌpɪə rɪˈvjuː|ˌpɪr rɪˈvjuː
+systematic review|学术|系统综述；系统评价|ˌsɪstəˈmætɪk rɪˈvjuː|ˌsɪstəˈmætɪk rɪˈvjuː
+meta-analysis|学术|荟萃分析；元分析|ˌmetə əˈnæləsɪs|ˌmetə əˈnæləsɪs
+empirical|学术|实证的；以观察或实验为依据的|ɪmˈpɪrɪkəl|ɪmˈpɪrɪkəl
+qualitative|学术|定性的；质性的|ˈkwɒlɪtətɪv|ˈkwɑːləteɪtɪv
+quantitative|学术|定量的；量化的|ˈkwɒntɪtətɪv|ˈkwɑːntəteɪtɪv
+bias|学术|偏差；偏倚|ˈbaɪəs|ˈbaɪəs
+selection bias|学术|选择偏倚|sɪˈlekʃən ˈbaɪəs|sɪˈlekʃən ˈbaɪəs
+confounding factor|学术|混杂因素|kənˈfaʊndɪŋ ˈfæktə|kənˈfaʊndɪŋ ˈfæktər
+reproducibility|学术|可复现性；可重复性|ˌriːprədjuːsəˈbɪləti|ˌriːprəduːsəˈbɪləti
+framework|学术|框架；理论体系|ˈfreɪmwɜːk|ˈfreɪmwɝːk
+limitation|学术|局限性；限制|ˌlɪmɪˈteɪʃən|ˌlɪmɪˈteɪʃən
+conclusion|学术|结论|kənˈkluːʒən|kənˈkluːʒən
+findings|学术|研究结果；发现|ˈfaɪndɪŋz|ˈfaɪndɪŋz
+thesis|学术|学位论文；论点|ˈθiːsɪs|ˈθiːsɪs
+manuscript|学术|手稿；论文稿件|ˈmænjʊskrɪpt|ˈmænjəskrɪpt
+supplementary material|学术|补充材料|ˌsʌplɪˈmentəri məˈtɪəriəl|ˌsʌpləˈmentəri məˈtɪriəl
+principal component analysis|学术|主成分分析|ˈprɪnsəpəl kəmˈpəʊnənt əˈnæləsɪs|ˈprɪnsəpəl kəmˈpoʊnənt əˈnæləsɪs
+cross-sectional study|学术|横断面研究|ˌkrɒs ˈsekʃənəl ˈstʌdi|ˌkrɔːs ˈsekʃənəl ˈstʌdi
+longitudinal study|学术|纵向研究|ˌlɒndʒɪˈtjuːdɪnəl ˈstʌdi|ˌlɑːndʒəˈtuːdənəl ˈstʌdi
 # Biomedical vocabulary
 cell|生医|细胞|sel|sel|The cell is the basic unit of life.|细胞是生命的基本单位。
 gene|生医|基因|dʒiːn|dʒiːn
 expression|生医|表达；基因表达|ɪkˈspreʃən|ɪkˈspreʃən
-gene expression|生医|基因表达
+gene expression|生医|基因表达|dʒiːn ɪkˈspreʃən|dʒiːn ɪkˈspreʃən
 DNA|生医|脱氧核糖核酸|ˌdiː en ˈeɪ|ˌdiː en ˈeɪ
 RNA|生医|核糖核酸|ˌɑːr en ˈeɪ|ˌɑːr en ˈeɪ
 enzyme|生医|酶|ˈenzaɪm|ˈenzaɪm
 antibody|生医|抗体|ˈæntibɒdi|ˈæntibɑːdi
-antigen|生医|抗原
-immunity|生医|免疫；免疫力
-immune system|生医|免疫系统
-immunotherapy|生医|免疫治疗
-cytokine|生医|细胞因子
+antigen|生医|抗原|ˈæntɪdʒən|ˈæntɪdʒən
+immunity|生医|免疫；免疫力|ɪˈmjuːnəti|ɪˈmjuːnəti
+immune system|生医|免疫系统|ɪˈmjuːn ˌsɪstəm|ɪˈmjuːn ˌsɪstəm
+immunotherapy|生医|免疫治疗|ˌɪmjʊnəʊˈθerəpi|ˌɪmjənoʊˈθerəpi
+cytokine|生医|细胞因子|ˈsaɪtəkaɪn|ˈsaɪtəˌkaɪn
 apoptosis|生医|细胞凋亡|ˌæpəpˈtəʊsɪs|ˌæpəpˈtoʊsɪs
 mitochondria|生医|线粒体（复数）|ˌmaɪtəˈkɒndriə|ˌmaɪtəˈkɑːndriə
-mitochondrion|生医|线粒体
-metabolism|生医|代谢；新陈代谢
+mitochondrion|生医|线粒体|ˌmaɪtəˈkɒndriən|ˌmaɪtoʊˈkɑːndriən
+metabolism|生医|代谢；新陈代谢|məˈtæbəlɪzəm|məˈtæbəlɪzəm
 pharmacokinetics|生医|药代动力学；药物代谢动力学|ˌfɑːməkəʊkɪˈnetɪks|ˌfɑːrməkoʊkɪˈnetɪks
-pharmacodynamics|生医|药效动力学；药物效应动力学
-pharmacology|生医|药理学
-pharmacy|生医|药学；药房
-bioavailability|生医|生物利用度
-half-life|生医|半衰期
-adverse event|生医|不良事件
-side effect|生医|副作用
-active ingredient|生医|有效成分；活性成分
-clinical trial|生医|临床试验
-randomized controlled trial|生医|随机对照试验
-placebo|生医|安慰剂
-efficacy|生医|疗效；功效
-diagnosis|生医|诊断
-prognosis|生医|预后
-inflammation|生医|炎症
-diabetes|生医|糖尿病
-cancer|生医|癌症；癌
-tumor|生医|肿瘤
-tumour|生医|肿瘤
-oncology|生医|肿瘤学
-biomarker|生医|生物标志物
-receptor|生医|受体
-genome|生医|基因组
-sensitivity|生医|灵敏度；敏感度
-specificity|生医|特异度；特异性
-biomedicine|生医|生物医学
+pharmacodynamics|生医|药效动力学；药物效应动力学|ˌfɑːməkəʊdaɪˈnæmɪks|ˌfɑːrməkoʊdaɪˈnæmɪks
+pharmacology|生医|药理学|ˌfɑːməˈkɒlədʒi|ˌfɑːrməˈkɑːlədʒi
+pharmacy|生医|药学；药房|ˈfɑːməsi|ˈfɑːrməsi
+bioavailability|生医|生物利用度|ˌbaɪəʊəˌveɪləˈbɪləti|ˌbaɪoʊəˌveɪləˈbɪləti
+half-life|生医|半衰期|ˈhɑːf laɪf|ˈhæf laɪf
+adverse event|生医|不良事件|ˈædvɜːs ɪˈvent|ˈædvɝːs ɪˈvent
+side effect|生医|副作用|ˈsaɪd ɪˌfekt|ˈsaɪd ɪˌfekt
+active ingredient|生医|有效成分；活性成分|ˈæktɪv ɪnˈɡriːdiənt|ˈæktɪv ɪnˈɡriːdiənt
+clinical trial|生医|临床试验|ˈklɪnɪkəl ˈtraɪəl|ˈklɪnɪkəl ˈtraɪəl
+randomized controlled trial|生医|随机对照试验|ˈrændəmaɪzd kənˈtrəʊld ˈtraɪəl|ˈrændəmaɪzd kənˈtroʊld ˈtraɪəl
+placebo|生医|安慰剂|pləˈsiːbəʊ|pləˈsiːboʊ
+efficacy|生医|疗效；功效|ˈefɪkəsi|ˈefɪkəsi
+diagnosis|生医|诊断|ˌdaɪəɡˈnəʊsɪs|ˌdaɪəɡˈnoʊsɪs
+prognosis|生医|预后|prɒɡˈnəʊsɪs|prɑːɡˈnoʊsɪs
+inflammation|生医|炎症|ˌɪnfləˈmeɪʃən|ˌɪnfləˈmeɪʃən
+diabetes|生医|糖尿病|ˌdaɪəˈbiːtiːz|ˌdaɪəˈbiːtiːz
+cancer|生医|癌症；癌|ˈkænsə|ˈkænsər
+tumor|生医|肿瘤|ˈtjuːmə|ˈtuːmər
+tumour|生医|肿瘤|ˈtjuːmə|ˈtuːmər
+oncology|生医|肿瘤学|ɒŋˈkɒlədʒi|ɑːŋˈkɑːlədʒi
+biomarker|生医|生物标志物|ˈbaɪəʊˌmɑːkə|ˈbaɪoʊˌmɑːrkər
+receptor|生医|受体|rɪˈseptə|rɪˈseptər
+genome|生医|基因组|ˈdʒiːnəʊm|ˈdʒiːnoʊm
+sensitivity|生医|灵敏度；敏感度|ˌsensɪˈtɪvəti|ˌsensɪˈtɪvəti
+specificity|生医|特异度；特异性|ˌspesɪˈfɪsəti|ˌspesɪˈfɪsəti
+biomedicine|生医|生物医学|ˌbaɪəʊˈmedsən|ˌbaɪoʊˈmedɪsən
 # Computing
 computer|技术|计算机；电脑|kəmˈpjuːtə|kəmˈpjuːtər
 software|技术|软件|ˈsɒftweə|ˈsɔːftwer
-hardware|技术|硬件
-information technology|技术|信息技术
-network|技术|网络
-Internet|技术|互联网；因特网
+hardware|技术|硬件|ˈhɑːdweə|ˈhɑːrdwer
+information technology|技术|信息技术|ˌɪnfəˈmeɪʃən tekˈnɒlədʒi|ˌɪnfərˈmeɪʃən tekˈnɑːlədʒi
+network|技术|网络|ˈnetwɜːk|ˈnetwɝːk
+Internet|技术|互联网；因特网|ˈɪntənet|ˈɪntərnet
 database|技术|数据库|ˈdeɪtəbeɪs|ˈdeɪtəbeɪs
-data structure|技术|数据结构
-artificial intelligence|技术|人工智能
+data structure|技术|数据结构|ˈdeɪtə ˌstrʌktʃə|ˈdeɪtə ˌstrʌktʃər
+artificial intelligence|技术|人工智能|ˌɑːtɪˈfɪʃəl ɪnˈtelɪdʒəns|ˌɑːrtəˈfɪʃəl ɪnˈtelədʒəns
 machine learning|技术|机器学习|məˌʃiːn ˈlɜːnɪŋ|məˌʃiːn ˈlɝːnɪŋ
-deep learning|技术|深度学习
-neural network|技术|神经网络
-large language model|技术|大语言模型
-natural language processing|技术|自然语言处理
-computer vision|技术|计算机视觉
-cloud computing|技术|云计算
-edge computing|技术|边缘计算
-embedding|技术|嵌入；向量表示
-attention mechanism|技术|注意力机制
-transformer|技术|变换器；基于注意力机制的神经网络架构
-inference|技术|推理；使用模型生成预测的过程
-overfitting|技术|过拟合
-training data|技术|训练数据
-latency|技术|延迟；时延
-throughput|技术|吞吐量
+deep learning|技术|深度学习|ˌdiːp ˈlɜːnɪŋ|ˌdiːp ˈlɝːnɪŋ
+neural network|技术|神经网络|ˌnjʊərəl ˈnetwɜːk|ˌnʊrəl ˈnetwɝːk
+large language model|技术|大语言模型|lɑːdʒ ˈlæŋɡwɪdʒ ˈmɒdəl|lɑːrdʒ ˈlæŋɡwɪdʒ ˈmɑːdəl
+natural language processing|技术|自然语言处理|ˈnætʃrəl ˈlæŋɡwɪdʒ ˈprəʊsesɪŋ|ˈnætʃərəl ˈlæŋɡwɪdʒ ˈprɑːsesɪŋ
+computer vision|技术|计算机视觉|kəmˈpjuːtə ˈvɪʒən|kəmˈpjuːtər ˈvɪʒən
+cloud computing|技术|云计算|ˌklaʊd kəmˈpjuːtɪŋ|ˌklaʊd kəmˈpjuːtɪŋ
+edge computing|技术|边缘计算|ˌedʒ kəmˈpjuːtɪŋ|ˌedʒ kəmˈpjuːtɪŋ
+embedding|技术|嵌入；向量表示|ɪmˈbedɪŋ|ɪmˈbedɪŋ
+attention mechanism|技术|注意力机制|əˈtenʃən ˈmekənɪzəm|əˈtenʃən ˈmekənɪzəm
+transformer|技术|变换器；基于注意力机制的神经网络架构|trænsˈfɔːmə|trænsˈfɔːrmər
+inference|技术|推理；使用模型生成预测的过程|ˈɪnfərəns|ˈɪnfərəns
+overfitting|技术|过拟合|ˌəʊvəˈfɪtɪŋ|ˌoʊvərˈfɪtɪŋ
+training data|技术|训练数据|ˈtreɪnɪŋ ˌdeɪtə|ˈtreɪnɪŋ ˌdeɪtə
+latency|技术|延迟；时延|ˈleɪtənsi|ˈleɪtənsi
+throughput|技术|吞吐量|ˈθruːpʊt|ˈθruːpʊt
 cache|技术|缓存；高速缓存|kæʃ|kæʃ
-bandwidth|技术|带宽
-compiler|技术|编译器
-programming|技术|编程；程序设计
-source code|技术|源代码
-operating system|技术|操作系统
+bandwidth|技术|带宽|ˈbændwɪdθ|ˈbændwɪdθ
+compiler|技术|编译器|kəmˈpaɪlə|kəmˈpaɪlər
+programming|技术|编程；程序设计|ˈprəʊɡræmɪŋ|ˈproʊɡræmɪŋ
+source code|技术|源代码|ˈsɔːs kəʊd|ˈsɔːrs koʊd
+operating system|技术|操作系统|ˈɒpəreɪtɪŋ ˌsɪstəm|ˈɑːpəreɪtɪŋ ˌsɪstəm
 Python|技术|Python 编程语言|ˈpaɪθən|ˈpaɪθɑːn
-Java|技术|Java 编程语言
-Kotlin|技术|Kotlin 编程语言
+Java|技术|Java 编程语言|ˈdʒɑːvə|ˈdʒɑːvə
+Kotlin|技术|Kotlin 编程语言|ˈkɒtlɪn|ˈkɑːtlɪn
 API|技术|应用程序编程接口|ˌeɪ piː ˈaɪ|ˌeɪ piː ˈaɪ
-CPU|技术|中央处理器
-GPU|技术|图形处理器
-interface|技术|接口；界面
-user interface|技术|用户界面
-server|技术|服务器
-client|技术|客户端
-process|技术|进程；过程
-thread|技术|线程
-concurrency|技术|并发
-asynchronous|技术|异步的
-container|技术|容器
-virtual machine|技术|虚拟机
-recursion|技术|递归
-function|技术|函数；功能
-bug|技术|程序错误；缺陷
-debugging|技术|调试
-open source|技术|开源；开放源代码
+CPU|技术|中央处理器|ˌsiː piː ˈjuː|ˌsiː piː ˈjuː
+GPU|技术|图形处理器|ˌdʒiː piː ˈjuː|ˌdʒiː piː ˈjuː
+interface|技术|接口；界面|ˈɪntəfeɪs|ˈɪntərfeɪs
+user interface|技术|用户界面|ˌjuːzər ˈɪntəfeɪs|ˌjuːzər ˈɪntərfeɪs
+server|技术|服务器|ˈsɜːvə|ˈsɝːvər
+client|技术|客户端|ˈklaɪənt|ˈklaɪənt
+process|技术|进程；过程|ˈprəʊses|ˈprɑːses
+thread|技术|线程|θred|θred
+concurrency|技术|并发|kənˈkʌrənsi|kənˈkɝːənsi
+asynchronous|技术|异步的|eɪˈsɪŋkrənəs|eɪˈsɪŋkrənəs
+container|技术|容器|kənˈteɪnə|kənˈteɪnər
+virtual machine|技术|虚拟机|ˌvɜːtʃuəl məˈʃiːn|ˌvɝːtʃuəl məˈʃiːn
+recursion|技术|递归|rɪˈkɜːʃən|rɪˈkɝːʒən
+function|技术|函数；功能|ˈfʌŋkʃən|ˈfʌŋkʃən
+bug|技术|程序错误；缺陷|bʌɡ|bʌɡ
+debugging|技术|调试|ˌdiːˈbʌɡɪŋ|ˌdiːˈbʌɡɪŋ
+open source|技术|开源；开放源代码|ˌəʊpən ˈsɔːs|ˌoʊpən ˈsɔːrs
