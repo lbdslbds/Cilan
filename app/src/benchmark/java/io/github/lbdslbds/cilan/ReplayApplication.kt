@@ -2,7 +2,10 @@ package io.github.lbdslbds.cilan
 
 import android.app.Activity
 import android.app.Application
+import android.app.MemoryBudgetManager
+import android.os.Build
 import android.os.Bundle
+import android.util.Log
 import org.json.JSONObject
 
 /**
@@ -21,6 +24,9 @@ class ReplayApplication : Application(), Application.ActivityLifecycleCallbacks 
         activity.api = Collins { path, key ->
             check(key == "benchmark-only")
             check(path.startsWith("/english/search/first?q="))
+            if (Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.CINNAMON_BUN_2) {
+                BudgetSample.record(this)
+            }
             val term = path.substringAfter("?q=").substringBefore('&')
             require(term.matches(Regex("[a-z]{1,24}")))
             val count = if (term == "extended") 48 else 6
@@ -48,4 +54,16 @@ class ReplayApplication : Application(), Application.ActivityLifecycleCallbacks 
     override fun onActivityStopped(activity: Activity) = Unit
     override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
     override fun onActivityDestroyed(activity: Activity) = Unit
+}
+
+// Isolate the minor-SDK class reference from the Android 16 execution path.
+private object BudgetSample {
+    fun record(app: Application) {
+        val manager = app.getSystemService(MemoryBudgetManager::class.java) ?: return
+        try {
+            Log.i("CilanBudget","limit=${manager.packageBudgetBytes} resident=${manager.packageCurrentUsageBytes}")
+        } catch (_: UnsupportedOperationException) {
+            Log.i("CilanBudget","Budget reporting unavailable")
+        }
+    }
 }

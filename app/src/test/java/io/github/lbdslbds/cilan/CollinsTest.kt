@@ -88,4 +88,23 @@ class CollinsTest {
         assertFalse(cleaned.contains("bad"))
         assertFalse(cleaned.contains("test"))
     }
+
+    @Test fun longEntryKeepsTheLastSenseButDropsPublisherMarkup() {
+        val source = buildString {
+            append("<h1><b>test</b></h1>")
+            repeat(48) { i ->
+                append("<div class='sense'><span class='entry pos'>noun</span>")
+                append("<span><span class='example'>example-$i</span></span></div>")
+                append("<audio><source src='unused.mp3'/></audio><!-- omitted -->")
+            }
+            append("tail")
+        }
+        val rendered = Article.markup(source,"test")
+        assertTrue(rendered.startsWith("<b>noun</b>"))
+        assertTrue(rendered.contains("<i>example-47</i>"))
+        assertTrue(rendered.endsWith("tail"))
+        assertFalse(rendered.contains("unused"))
+        assertFalse(rendered.contains("omitted"))
+        assertTrue(rendered.length < source.length / 2)
+    }
 }

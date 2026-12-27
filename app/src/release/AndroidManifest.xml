@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Android 17 QPR2+ can reclaim cold pages above this soft resident budget. -->
+        <memory-budget android:maxMb="${residentBudgetMb}" />
+    </application>
+</manifest>

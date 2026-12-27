@@ -38,7 +38,7 @@ class MainActivity : Ui() {
     private var books = emptyList<Book>()
     private var configuring = false
     private var query = ""
-    private var entry: Entry? = null
+    private var entry: DisplayEntry? = null
     private var listening = false
 
     private val observeExit = OnBackInvokedCallback { stopAudio(); cancel() }
@@ -96,7 +96,7 @@ class MainActivity : Ui() {
             OnBackInvokedDispatcher.PRIORITY_SYSTEM_NAVIGATION_OBSERVER,observeExit)
         if (state == null) receive(intent) else {
             query = state.getString("query","")
-            entry = lastNonConfigurationInstance as? Entry
+            entry = lastNonConfigurationInstance as? DisplayEntry
             if (access.code == null || state.getBoolean("settings")) setup() else home()
         }
     }
@@ -221,7 +221,12 @@ class MainActivity : Ui() {
                     .setMessage("下次查词需要重新连接 Collins。")
                     .setNegativeButton("取消",null).setPositiveButton("移除") { _,_ ->
                         cancel()
-                        runCatching { access.forget() }
+                        try {
+                            access.forget()
+                        } catch (_: Exception) {
+                            status("未能完整移除密钥，请解锁设备后重试")
+                            return@setPositiveButton
+                        }
                         books = emptyList()
                         entry = null
                         query = ""
@@ -343,7 +348,7 @@ class MainActivity : Ui() {
         results.visibility = View.GONE
         entry = null
         listen(false)
-        request("正在查询 Collins…",{ api.lookup(access.read(),code,term) }) {
+        request("正在查询 Collins…",{ Article.prepare(api.lookup(access.read(),code,term)) }) {
             entry = it
             home()
         }

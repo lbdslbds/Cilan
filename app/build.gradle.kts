@@ -19,9 +19,8 @@ android {
     buildTypes {
         debug { applicationIdSuffix = ".debug" }
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            optimization { enable = true }
+            manifestPlaceholders["residentBudgetMb"] = 50
         }
         // The UI replays synthetic responses without running an instrumentation process.
         create("benchmark") {

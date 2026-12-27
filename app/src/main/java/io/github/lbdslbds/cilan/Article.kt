@@ -3,67 +3,103 @@ package io.github.lbdslbds.cilan
 import android.graphics.Typeface
 import android.text.Html
 import android.text.Spanned
-import android.text.style.ForegroundColorSpan
+import android.text.SpannableStringBuilder
+import android.text.SpannedString
+import android.text.TextPaint
+import android.text.style.CharacterStyle
 import android.text.style.StyleSpan
 import android.view.Gravity
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.LinearLayout
+import java.util.regex.Pattern
+
+// Immutable text can be shared by TextView and the rotation state without retaining the HTML.
+data class DisplayEntry(val title: String, val id: String, val body: SpannedString, val sounds: List<Sound>)
+
+private class Accent : CharacterStyle() {
+    override fun updateDrawState(tp: TextPaint) { tp.color = tp.linkColor }
+}
 
 // Only feed a small set of attribute-free formatting tags to Android's text parser.
 // In particular, hyperlinks, image URLs, styles and executable markup never reach a WebView.
 object Article {
-    private val hidden = Regex("""(?is)<(head|script|style|audio|video|iframe)\b[^>]*>.*?</\1\s*>|<!--.*?-->""")
-    private val tag = Regex("""(?s)<(/?)([a-zA-Z][\w:-]*)\b([^>]*)>""")
+    private val token = Pattern.compile(
+        """(?is)<(head|script|style|audio|video|iframe)\b[^>]*>.*?</\1\s*>|<!--.*?-->|<(/?)([a-z][\w:-]*)\b([^>]*)>""")
     private val classes = Regex("""(?i)\bclass\s*=\s*["']([^"']+)["']""")
     private val hwd = Regex("""(?is)<h1\b[^>]*>(.*?)</h1>""")
-    private val breaks = Regex("""(?:<br>){3,}""")
     private val simple = setOf("b","i","em","strong","sup","sub","u","small")
     private val blocks = setOf("div","li","p","section","h1","h2","h3","tr","br")
 
-    fun markup(html: String, title: String): String {
-        var body = hidden.replace(html, "")
-        val heading = hwd.find(body)
-        if (heading != null && tag.replace(heading.groupValues[1], "").trim().equals(title, true)) {
-            body = body.removeRange(heading.range)
+    private fun style(attrs: String): String {
+        val css = classes.find(attrs)?.groupValues?.get(1) ?: return ""
+        for (name in css.splitToSequence(' ')) when (name) {
+            "pos", "sensenum", "hwd" -> return "b"
+            "lbl", "cit", "quote", "example" -> return "i"
+            "pron" -> return "strong"
         }
-        val stack = ArrayDeque<String>()
-        val result = tag.replace(body) { match ->
-            val (slash, name, attrs) = match.destructured
-            val kind = name.lowercase()
-            when {
-                kind in simple -> "<$slash$kind>"
-                kind in blocks -> "<br>"
-                kind != "span" -> ""
-                slash.isNotEmpty() -> stack.removeLastOrNull()?.let { if (it.isEmpty()) "" else "</$it>" }.orEmpty()
-                attrs.endsWith('/') -> ""
-                else -> {
-                    val css = classes.find(attrs)?.groupValues?.get(1).orEmpty().split(' ')
-                    val style = when {
-                        css.any { it == "pos" || it == "sensenum" || it == "hwd" } -> "b"
-                        css.any { it == "lbl" || it == "cit" || it == "quote" || it == "example" } -> "i"
-                        css.contains("pron") -> "strong"
-                        else -> ""
-                    }
-                    stack.addLast(style)
-                    if (style.isEmpty()) "" else "<$style>"
-                }
-            }
-        }
-        return breaks.replace(result, "<br><br>")
+        return ""
     }
 
-    fun display(entry: Entry, accent: Int): CharSequence {
-        val parsed = android.text.SpannableStringBuilder(
-            Html.fromHtml(markup(entry.html, entry.title), Html.FROM_HTML_MODE_COMPACT))
+    // Walk the original input once, copying text and allowlisted tags directly to one buffer.
+    fun markup(html: String, title: String): String {
+        val duplicate = hwd.find(html)?.takeIf {
+            token.matcher(it.groupValues[1]).replaceAll("").trim().equals(title,true)
+        }?.range
+        val tag = token.matcher(html)
+        val stack = ArrayDeque<String>()
+        val out = StringBuilder(minOf(html.length,16 * 1024))
+        var copied = 0
+        var breaks = 0
+        while (tag.find()) {
+            if (tag.start() < copied) continue
+            if (tag.start() > copied) {
+                out.append(html,copied,tag.start())
+                breaks = 0
+            }
+            if (duplicate != null && tag.start() == duplicate.first) {
+                copied = duplicate.last + 1
+                continue
+            }
+            copied = tag.end()
+            val kind = tag.group(3)?.lowercase() ?: continue
+            val closing = tag.start(2) != tag.end(2)
+            val format = when {
+                kind in blocks -> {
+                    if (out.isNotEmpty() && breaks < 2) { out.append("<br>"); breaks++ }
+                    continue
+                }
+                kind in simple -> kind
+                kind != "span" -> continue
+                closing -> stack.removeLastOrNull().orEmpty()
+                html[tag.end() - 2] == '/' -> continue
+                else -> style(tag.group(4).orEmpty()).also(stack::addLast)
+            }
+            if (format.isNotEmpty()) {
+                out.append(if (closing) "</" else "<").append(format).append('>')
+                breaks = 0
+            }
+        }
+        out.append(html,copied,html.length)
+        return out.toString()
+    }
+
+    // Prepared off the UI thread. No Activity, Context or theme color is kept in the result.
+    fun prepare(entry: Entry): DisplayEntry {
+        val text = Html.fromHtml(markup(entry.html,entry.title),Html.FROM_HTML_MODE_COMPACT)
+        val parsed = text as? SpannableStringBuilder ?: SpannableStringBuilder(text)
+        val end = parsed.indexOfLast { !it.isWhitespace() } + 1
+        if (end < parsed.length) parsed.delete(end,parsed.length)
+        val start = parsed.indexOfFirst { !it.isWhitespace() }
+        if (start > 0) parsed.delete(0,start)
         for (span in parsed.getSpans(0, parsed.length, StyleSpan::class.java)) {
-            if (span.style == Typeface.BOLD) parsed.setSpan(ForegroundColorSpan(accent),
+            if (span.style == Typeface.BOLD) parsed.setSpan(Accent(),
                 parsed.getSpanStart(span), parsed.getSpanEnd(span), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-        return parsed.trim()
+        return DisplayEntry(entry.title,entry.id,SpannedString(parsed),entry.sounds)
     }
 }
 
-fun MainActivity.article(heading: LinearLayout, bodyPanel: LinearLayout, data: Entry) {
+fun MainActivity.article(heading: LinearLayout, bodyPanel: LinearLayout, data: DisplayEntry) {
     val panel = heading.put(col(), top=22)
     panel.words(data.title,34,ink.text,true).apply { typeface = Typeface.SERIF }
     val sounds = panel.put(col(),top=12)
@@ -91,9 +127,9 @@ fun MainActivity.article(heading: LinearLayout, bodyPanel: LinearLayout, data: E
         },WRAP_CONTENT)
     }
     if (!wide) bodyPanel.put(android.view.View(this).apply { setBackgroundColor(ink.field) },h=1,top=18)
-    val body = Article.display(data,ink.accent)
     bodyPanel.words("",17,top=if (wide) 0 else 16).apply {
-        text = body.ifBlank { "词条中没有可显示的释义" }
+        setLinkTextColor(ink.accent)
+        text = if (data.body.isEmpty()) "词条中没有可显示的释义" else data.body
         setLineSpacing(dp(3).toFloat(),1.19f)
         gravity = Gravity.START
     }

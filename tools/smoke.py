@@ -78,6 +78,15 @@ def benchmark():
         memory(f"bench-{i}-{word}", BENCH)
     time.sleep(7)
     memory("bench-settled", BENCH)
+    (OUT / "budget.txt").write_text(shell("logcat", "-d", "-s", "CilanBudget:I"))
+    (OUT / "frames.txt").write_text(shell("dumpsys", "gfxinfo", BENCH))
+    shell("input", "keyevent", "3")
+    time.sleep(4)
+    memory("bench-background", BENCH)
+    (OUT / "resume.txt").write_text(shell("am", "start", "-W", "-n", component))
+    find("英音")
+    assert shell("pidof", BENCH) == pid, "Process did not survive warm resume"
+    memory("bench-resumed", BENCH)
     shell("am", "force-stop", BENCH)
 
 
@@ -145,7 +154,7 @@ def run():
                "---|---:|---:"] + [f"{label} | {val} | {val/1024:.1f}" for label, val in samples]
     summary += ["", "01–04 use the release APK with a temporary signature.",
                 "Bench rows use a separate optimized APK with offline synthetic responses.",
-                "Eight lookups include one 48-sense article. The final sample follows seven idle seconds."]
+                "Eight lookups include one 48-sense article. Settled is after seven idle seconds, followed by background and warm resume."]
     summary += ["", "### Instrumented debug app with synthetic responses", "",
                 f"Search {search/1024:.1f} MiB PSS. Article {article/1024:.1f} MiB PSS.",
                 "Includes debug and test overhead. No live network or audio. No peak memory measurement."]
