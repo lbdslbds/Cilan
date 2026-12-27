@@ -78,7 +78,12 @@ def benchmark():
         memory(f"bench-{i}-{word}", BENCH)
     time.sleep(7)
     memory("bench-settled", BENCH)
-    (OUT / "budget.txt").write_text(shell("logcat", "-d", "-s", "CilanBudget:I"))
+    budget_log = shell("logcat", "-d", "--pid=" + pid, "-s", "CilanBudget:I")
+    (OUT / "budget.txt").write_text(budget_log)
+    limits = {int(n) for n in re.findall(r"limit=(-?\d+)", budget_log)}
+    expected = os.environ.get("EXPECTED_BUDGET_MIB")
+    if expected:
+        assert limits == {int(expected) * 1024 * 1024}, f"Expected {expected} MiB, observed {limits} bytes"
     (OUT / "frames.txt").write_text(shell("dumpsys", "gfxinfo", BENCH))
     shell("input", "keyevent", "3")
     time.sleep(4)
@@ -88,6 +93,7 @@ def benchmark():
     assert shell("pidof", BENCH) == pid, "Process did not survive warm resume"
     memory("bench-resumed", BENCH)
     shell("am", "force-stop", BENCH)
+    return limits
 
 
 def flow_test():
@@ -148,13 +154,16 @@ def run():
     shell("cmd", "uimode", "night", "no")
     time.sleep(2)
     shell("am", "force-stop", PKG)
-    benchmark()
+    limits = benchmark()
     search, article = flow_test()
     summary = [f"## API {api} · x86_64 emulator", "", "Screen | PSS (KiB) | PSS (MiB)",
                "---|---:|---:"] + [f"{label} | {val} | {val/1024:.1f}" for label, val in samples]
     summary += ["", "01–04 use the release APK with a temporary signature.",
                 "Bench rows use a separate optimized APK with offline synthetic responses.",
                 "Eight lookups include one 48-sense article. Settled is after seven idle seconds, followed by background and warm resume."]
+    if limits:
+        summary += ["", "### System-reported resident budget", "",
+                    f"Benchmark application budget: {min(limits) / 1048576:g} MiB. The budget uses cgroup charges, separate from PSS."]
     summary += ["", "### Instrumented debug app with synthetic responses", "",
                 f"Search {search/1024:.1f} MiB PSS. Article {article/1024:.1f} MiB PSS.",
                 "Includes debug and test overhead. No live network or audio. No peak memory measurement."]

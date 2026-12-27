@@ -19,7 +19,7 @@ Android 16 及以上的轻量 Collins API 查词客户端。界面使用原生 A
 - 不读取壁纸文件。颜色由系统提供，效果取决于系统当前的壁纸配色或基础色设置。
 - 以约 50 MiB 进程 PSS 为优化目标。使用单个可回收后台线程和有上限的响应缓冲区，无常驻服务。实际占用会随系统、屏幕、词条和音频变化。
 - 发行版使用 AGP 9 的 R8 代码与资源联合优化。词条在工作线程上处理，显示时只保留排版后的正文和必要的词条信息，旋转屏幕时复用正文。
-- Android 17 QPR2（API 37.2）起，优化包声明 [50 MiB 常驻内存软预算](https://developer.android.com/topic/performance/memory/app-memory-budgets)，供系统回收冷页。系统预算按内存控制组统计，和 PSS 口径不同。Android 16 会忽略预算声明，仍使用同一套应用内优化。
+- Android 17 QPR2（API 37.2）起，发行包和基准测试包使用 [25 MiB 常驻内存软预算](https://developer.android.com/topic/performance/memory/app-memory-budgets)，供系统回收冷页。系统预算按内存控制组统计，和 PSS 口径不同。Android 16 会忽略预算声明，仍使用同一套应用内优化。CI 同时检查两份 APK 的预算声明，并在 Android 17 QPR2 上核对系统实际返回的预算值。
 
 ## 构建与测试
 

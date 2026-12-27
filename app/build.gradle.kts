@@ -12,15 +12,15 @@ android {
         applicationId = "io.github.lbdslbds.cilan"
         minSdk = 36
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 4
+        versionName = "1.1.2"
         testInstrumentationRunner = "io.github.lbdslbds.cilan.FlowTest"
     }
     buildTypes {
         debug { applicationIdSuffix = ".debug" }
         release {
             optimization { enable = true }
-            manifestPlaceholders["residentBudgetMb"] = 50
+            manifestPlaceholders["residentBudgetMb"] = 25
         }
         // The UI replays synthetic responses without running an instrumentation process.
         create("benchmark") {

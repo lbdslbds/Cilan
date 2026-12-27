@@ -51,7 +51,7 @@ jobs:
           for apk in Cilan-unsigned.apk Cilan-benchmark.apk; do
             "$tools/aapt2" dump xmltree "$apk" --file AndroidManifest.xml > "$RUNNER_TEMP/manifest.txt"
             grep -q 'memory-budget' "$RUNNER_TEMP/manifest.txt"
-            grep 'maxMb' "$RUNNER_TEMP/manifest.txt"
+            grep -E 'android:maxMb\([^)]*\)=25[[:space:]]*$' "$RUNNER_TEMP/manifest.txt"
           done
           if unzip -Z1 Cilan-unsigned.apk | grep -E '[.]clx$|^assets/'; then exit 1; fi
           if grep -q 'TTS_SERVICE' badging.txt; then exit 1; fi
@@ -101,6 +101,7 @@ jobs:
           - android: 17
             api: 37
             sdk: '37.2'
+            budget_mib: 25
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -115,6 +116,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           EXPECTED_API: ${{ matrix.api }}
+          EXPECTED_BUDGET_MIB: ${{ matrix.budget_mib }}
         with:
           api-level: ${{ matrix.sdk }}
           target: google_apis
