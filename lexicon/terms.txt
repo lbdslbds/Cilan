@@ -1,0 +1,175 @@
+# 英文|领域|中文义项|英式 IPA|美式 IPA|英文例句|中文例句
+serendipity|通用|意外发现美好事物的机缘；巧遇|ˌserənˈdɪpəti|ˌserənˈdɪpəti|A little serendipity led me to this book.|一次偶然的机会让我读到了这本书。
+perspective|学术|视角；观点；观察问题的角度|pəˈspektɪv|pərˈspektɪv|A new question can change our perspective.|一个新问题就能改变我们看待事物的角度。
+evidence|学术|证据；支持或反驳观点的材料|ˈevɪdəns|ˈevɪdəns|The evidence supports a different conclusion.|这些证据支持另一种结论。
+neuron|生医|神经元；神经细胞|ˈnjʊərɒn|ˈnʊrɑːn|A neuron can receive signals from many other cells.|一个神经元可以接收许多其他细胞发来的信号。
+algorithm|技术|算法；解决一类问题的有限步骤|ˈælɡərɪðəm|ˈælɡərɪðəm|The algorithm finds the shortest route home.|这个算法能找到回家最短的路。
+insight|学术|洞察；对问题的新认识|ˈɪnsaɪt|ˈɪnsaɪt|The interviews gave us fresh insight into the problem.|访谈让我们对这个问题有了新的认识。
+protein|生医|蛋白质|ˈprəʊtiːn|ˈproʊtiːn|The shape of a protein affects its function.|蛋白质的形状会影响它的功能。
+memory|技术|内存；存储器；记忆|ˈmeməri|ˈmeməri|This app uses less memory when reading long articles.|这个应用在阅读长文时占用的内存更少。
+apple|通用|苹果|ˈæpəl|ˈæpəl|We shared an apple on the train.|我们在火车上分吃了一个苹果。
+hello|通用|你好；喂|həˈləʊ|həˈloʊ|I stopped to say hello.|我停下来打了个招呼。
+world|通用|世界；领域|wɜːld|wɝːld
+book|通用|书；预订|bʊk|bʊk
+water|通用|水；浇水|ˈwɔːtə|ˈwɑːtər
+tomato|通用|番茄；西红柿|təˈmɑːtəʊ|təˈmeɪtoʊ
+schedule|通用|日程；安排|ˈʃedjuːl|ˈskedʒuːl
+either|通用|两者中的任一个|ˈaɪðə|ˈiːðər
+beautiful|通用|美丽的；优美的|ˈbjuːtɪfəl|ˈbjuːtɪfəl
+dictionary|通用|词典；字典|ˈdɪkʃənəri|ˈdɪkʃəneri
+translation|通用|翻译；译文|trænzˈleɪʃən|trænzˈleɪʃən
+English|通用|英语；英国的|ˈɪŋɡlɪʃ|ˈɪŋɡlɪʃ
+learn|通用|学习；获悉|lɜːn|lɝːn
+colour|通用|颜色；色彩|ˈkʌlə|ˈkʌlər
+color|通用|颜色；色彩|ˈkʌlə|ˈkʌlər
+necessary|通用|必要的|ˈnesəsəri|ˈnesəseri
+accommodation|通用|住处；住宿|əˌkɒməˈdeɪʃən|əˌkɑːməˈdeɪʃən
+receive|通用|收到；接待|rɪˈsiːv|rɪˈsiːv
+pronunciation|通用|发音；读音|prəˌnʌnsiˈeɪʃən|prəˌnʌnsiˈeɪʃən
+# Academic writing and methods
+research|学术|研究；调查|rɪˈsɜːtʃ|ˈriːsɝːtʃ|Our research focuses on the way people read.|我们的研究关注人们的阅读方式。
+abstract|学术|摘要；抽象的|ˈæbstrækt|ˈæbstrækt|The abstract summarizes the main findings.|摘要概述了主要发现。
+hypothesis|学术|假设；有待检验的解释|haɪˈpɒθəsɪs|haɪˈpɑːθəsɪs
+methodology|学术|方法论；研究方法|ˌmeθəˈdɒlədʒi|ˌmeθəˈdɑːlədʒi
+analysis|学术|分析；解析|əˈnæləsɪs|əˈnæləsɪs
+analyze|学术|分析；剖析
+analyse|学术|分析；剖析
+significant|学术|显著的；重要的|sɪɡˈnɪfɪkənt|sɪɡˈnɪfɪkənt
+significantly|学术|显著地；明显地
+statistically significant|学术|具有统计学意义的
+statistical significance|学术|统计显著性；统计学意义
+regression|学术|回归；回归分析
+regression analysis|学术|回归分析
+correlation|学术|相关性；相关关系|||Correlation alone cannot establish causation.|仅凭相关性无法确定因果关系。
+causation|学术|因果关系
+variable|学术|变量；可变的
+parameter|学术|参数
+sample size|学术|样本量；样本大小
+confidence interval|学术|置信区间
+standard deviation|学术|标准差
+mean|学术|均值；平均数
+median|学术|中位数
+variance|学术|方差
+p-value|学术|P 值
+dataset|学术|数据集
+data|学术|数据；资料|ˈdeɪtə|ˈdeɪtə
+citation|学术|引文；引用
+literature review|学术|文献综述
+peer review|学术|同行评审
+systematic review|学术|系统综述；系统评价
+meta-analysis|学术|荟萃分析；元分析
+empirical|学术|实证的；以观察或实验为依据的
+qualitative|学术|定性的；质性的
+quantitative|学术|定量的；量化的
+bias|学术|偏差；偏倚
+selection bias|学术|选择偏倚
+confounding factor|学术|混杂因素
+reproducibility|学术|可复现性；可重复性
+framework|学术|框架；理论体系
+limitation|学术|局限性；限制
+conclusion|学术|结论
+findings|学术|研究结果；发现
+thesis|学术|学位论文；论点
+manuscript|学术|手稿；论文稿件
+supplementary material|学术|补充材料
+principal component analysis|学术|主成分分析
+cross-sectional study|学术|横断面研究
+longitudinal study|学术|纵向研究
+# Biomedical vocabulary
+cell|生医|细胞|sel|sel|The cell is the basic unit of life.|细胞是生命的基本单位。
+gene|生医|基因|dʒiːn|dʒiːn
+expression|生医|表达；基因表达|ɪkˈspreʃən|ɪkˈspreʃən
+gene expression|生医|基因表达
+DNA|生医|脱氧核糖核酸|ˌdiː en ˈeɪ|ˌdiː en ˈeɪ
+RNA|生医|核糖核酸|ˌɑːr en ˈeɪ|ˌɑːr en ˈeɪ
+enzyme|生医|酶|ˈenzaɪm|ˈenzaɪm
+antibody|生医|抗体|ˈæntibɒdi|ˈæntibɑːdi
+antigen|生医|抗原
+immunity|生医|免疫；免疫力
+immune system|生医|免疫系统
+immunotherapy|生医|免疫治疗
+cytokine|生医|细胞因子
+apoptosis|生医|细胞凋亡|ˌæpəpˈtəʊsɪs|ˌæpəpˈtoʊsɪs
+mitochondria|生医|线粒体（复数）|ˌmaɪtəˈkɒndriə|ˌmaɪtəˈkɑːndriə
+mitochondrion|生医|线粒体
+metabolism|生医|代谢；新陈代谢
+pharmacokinetics|生医|药代动力学；药物代谢动力学|ˌfɑːməkəʊkɪˈnetɪks|ˌfɑːrməkoʊkɪˈnetɪks
+pharmacodynamics|生医|药效动力学；药物效应动力学
+pharmacology|生医|药理学
+pharmacy|生医|药学；药房
+bioavailability|生医|生物利用度
+half-life|生医|半衰期
+adverse event|生医|不良事件
+side effect|生医|副作用
+active ingredient|生医|有效成分；活性成分
+clinical trial|生医|临床试验
+randomized controlled trial|生医|随机对照试验
+placebo|生医|安慰剂
+efficacy|生医|疗效；功效
+diagnosis|生医|诊断
+prognosis|生医|预后
+inflammation|生医|炎症
+diabetes|生医|糖尿病
+cancer|生医|癌症；癌
+tumor|生医|肿瘤
+tumour|生医|肿瘤
+oncology|生医|肿瘤学
+biomarker|生医|生物标志物
+receptor|生医|受体
+genome|生医|基因组
+sensitivity|生医|灵敏度；敏感度
+specificity|生医|特异度；特异性
+biomedicine|生医|生物医学
+# Computing
+computer|技术|计算机；电脑|kəmˈpjuːtə|kəmˈpjuːtər
+software|技术|软件|ˈsɒftweə|ˈsɔːftwer
+hardware|技术|硬件
+information technology|技术|信息技术
+network|技术|网络
+Internet|技术|互联网；因特网
+database|技术|数据库|ˈdeɪtəbeɪs|ˈdeɪtəbeɪs
+data structure|技术|数据结构
+artificial intelligence|技术|人工智能
+machine learning|技术|机器学习|məˌʃiːn ˈlɜːnɪŋ|məˌʃiːn ˈlɝːnɪŋ
+deep learning|技术|深度学习
+neural network|技术|神经网络
+large language model|技术|大语言模型
+natural language processing|技术|自然语言处理
+computer vision|技术|计算机视觉
+cloud computing|技术|云计算
+edge computing|技术|边缘计算
+embedding|技术|嵌入；向量表示
+attention mechanism|技术|注意力机制
+transformer|技术|变换器；基于注意力机制的神经网络架构
+inference|技术|推理；使用模型生成预测的过程
+overfitting|技术|过拟合
+training data|技术|训练数据
+latency|技术|延迟；时延
+throughput|技术|吞吐量
+cache|技术|缓存；高速缓存|kæʃ|kæʃ
+bandwidth|技术|带宽
+compiler|技术|编译器
+programming|技术|编程；程序设计
+source code|技术|源代码
+operating system|技术|操作系统
+Python|技术|Python 编程语言|ˈpaɪθən|ˈpaɪθɑːn
+Java|技术|Java 编程语言
+Kotlin|技术|Kotlin 编程语言
+API|技术|应用程序编程接口|ˌeɪ piː ˈaɪ|ˌeɪ piː ˈaɪ
+CPU|技术|中央处理器
+GPU|技术|图形处理器
+interface|技术|接口；界面
+user interface|技术|用户界面
+server|技术|服务器
+client|技术|客户端
+process|技术|进程；过程
+thread|技术|线程
+concurrency|技术|并发
+asynchronous|技术|异步的
+container|技术|容器
+virtual machine|技术|虚拟机
+recursion|技术|递归
+function|技术|函数；功能
+bug|技术|程序错误；缺陷
+debugging|技术|调试
+open source|技术|开源；开放源代码
