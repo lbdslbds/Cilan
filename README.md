@@ -21,14 +21,20 @@ Android 16 及以上的轻量 Collins API 查词客户端。界面使用原生 A
 
 ## 构建与测试
 
-使用 JDK 17、Android SDK 36、Build Tools 36.0.0 和仓库中的 Gradle Wrapper。
+使用 Temurin JDK 27、Gradle Wrapper 9.9.4、Android Gradle Plugin 9.5.3 和 Kotlin 2.5.0。AGP 提供内置 Kotlin 支持，根构建脚本选择编译器版本。应用的 Java 字节码目标保持为 17。
+
+安装 Android SDK Platform 37.2 和 Build Tools 37.0.0。最低系统版本为 Android 16（API 36），目标版本为 Android 17（API 37）。
 
 ```sh
-./gradlew testDebugUnitTest assembleRelease assembleDebug assembleDebugAndroidTest
+./gradlew testDebugUnitTest assembleRelease assembleBenchmark assembleDebug assembleDebugAndroidTest
 ```
 
-[GitHub Actions](https://github.com/lbdslbds/Cilan/actions/workflows/android.yml) 在 main 分支更新和拉取请求时编译。CI 检查系统版本、打包内容和签名，在 API 36 模拟器上测试发行包的配置页、文本分享、深色模式、横屏和 PSS。
+[GitHub Actions](https://github.com/lbdslbds/Cilan/actions/workflows/android.yml) 在 main 分支更新和拉取请求时编译。CI 检查实际解析的插件版本、系统要求、打包内容和签名，同一批产物在 Android 16 与 17 模拟器上分别测试。每份设备报告都包含截图、进程 PSS 和原始采样结果。
 
-独立测试包通过 Android Instrumentation 注入手写的模拟响应，验证加密、查词、内容排版及发音按钮。测试不使用有效密钥，不验证线上授权或实际录音播放。模拟数据不会进入发行版。云端测试签名仅用于验证，正式版使用本地证书签名。
+- 发行包通过临时签名安装，测试首次配置、文本分享、深色模式、横屏及后台服务。
+- 独立的 benchmark 包使用发行版的 R8 优化设置，不声明联网权限。ADB 在进程外测量查词页、同进程内连续 8 次查询（含一条 48 个义项的长词条）及闲置后的内存。模拟数据只用于测试。
+- 调试包通过 Android Instrumentation 验证密钥加密、查词、排版及发音按钮。该进程包含测试工具开销。
+
+这些数据是模拟器上的采样值。测试没有使用授权密钥，未覆盖在线词条请求、真实音频播放或真机内存峰值。正式版使用本地证书签名。
 
 词典内容归出版方所有。www.collinsdictionary.com © HarperCollins Publishers Ltd 2025

@@ -8,6 +8,7 @@ from pathlib import Path
 
 PKG = "io.github.lbdslbds.cilan"
 COMPONENT = PKG + "/.MainActivity"
+BENCH = PKG + ".benchmark"
 OUT = Path("work/report")
 OUT.mkdir(parents=True, exist_ok=True)
 samples = []
@@ -47,25 +48,43 @@ def find(label, click=False, tries=3):
                         for v in ui.iter() if v.get("text") or v.get("content-desc")]))
 
 
-def select(query):
+def select(query, component=COMPONENT):
     shell("am", "start", "-W", "-a", "android.intent.action.PROCESS_TEXT", "-t", "text/plain",
-          "--es", "android.intent.extra.PROCESS_TEXT", query, "-n", COMPONENT)
+          "--es", "android.intent.extra.PROCESS_TEXT", query, "-n", component)
     time.sleep(.9)
 
 
-def memory(name):
-    report = shell("dumpsys", "meminfo", PKG)
+def memory(name, package=PKG):
+    report = shell("dumpsys", "meminfo", package)
     (OUT / (name + ".txt")).write_text(report)
     val = int(re.search(r"TOTAL PSS:\s*(\d+)", report).group(1))
     samples.append((name, val))
     print(name, val, "KiB PSS", flush=True)
 
 
+def benchmark():
+    # External ADB observations of an R8-optimized offline build. No test runner in its process.
+    adb("install", "-r", "Cilan-benchmark.apk", timeout=100)
+    component = BENCH + "/" + PKG + ".MainActivity"
+    shell("am", "start", "-W", "-S", "-n", component)
+    find("查词输入框")
+    memory("bench-start", BENCH)
+    pid = shell("pidof", BENCH)
+    for i, word in enumerate(("wave", "leaf", "book", "extended", "moon", "river", "water", "ocean"), 1):
+        select(word, component)
+        find("查询", True)
+        find("英音")
+        assert pid and shell("pidof", BENCH) == pid, "Benchmark process restarted"
+        memory(f"bench-{i}-{word}", BENCH)
+    time.sleep(7)
+    memory("bench-settled", BENCH)
+    shell("am", "force-stop", BENCH)
+
+
 def flow_test():
     # A separate instrumentation APK injects synthetic JSON. This never touches the release package.
-    for pattern in ("debug/*.apk", "androidTest/debug/*.apk"):
-        apk, = Path("app/build/outputs/apk").glob(pattern)
-        adb("install", "-r", str(apk), timeout=100)
+    for apk in ("Cilan-debug.apk", "Cilan-instrumentation.apk"):
+        adb("install", "-r", apk, timeout=100)
     output = adb("shell", "am", "instrument", "-w",
                  PKG + ".debug.test/" + PKG + ".FlowTest", timeout=95)
     print(output)
@@ -80,7 +99,7 @@ def flow_test():
 def run():
     api = shell("getprop", "ro.build.version.sdk")
     print("System image", api, shell("getprop", "ro.product.cpu.abi"))
-    assert api == "36"
+    assert api in ("36", "37") and api == os.environ.get("EXPECTED_API", api)
     adb("install", "-r", "Cilan-test.apk", timeout=100)
     shell("input", "keyevent", "82")
     shell("cmd", "uimode", "night", "no")
@@ -119,10 +138,14 @@ def run():
     shell("cmd", "window", "user-rotation", "lock", "0")
     shell("cmd", "uimode", "night", "no")
     time.sleep(2)
+    shell("am", "force-stop", PKG)
+    benchmark()
     search, article = flow_test()
-    summary = ["## Android 16 · x86_64 emulator", "", "Screen | PSS (KiB) | PSS (MiB)",
+    summary = [f"## API {api} · x86_64 emulator", "", "Screen | PSS (KiB) | PSS (MiB)",
                "---|---:|---:"] + [f"{label} | {val} | {val/1024:.1f}" for label, val in samples]
-    summary += ["", "Release setup screen only. Snapshots exclude the separate debug test and live API requests."]
+    summary += ["", "01–04 use the release APK with a temporary signature.",
+                "Bench rows use a separate optimized APK with offline synthetic responses.",
+                "Eight lookups include one 48-sense article. The final sample follows seven idle seconds."]
     summary += ["", "### Instrumented debug app with synthetic responses", "",
                 f"Search {search/1024:.1f} MiB PSS. Article {article/1024:.1f} MiB PSS.",
                 "Includes debug and test overhead. No live network or audio. No peak memory measurement."]

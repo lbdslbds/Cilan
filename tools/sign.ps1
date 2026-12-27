@@ -4,7 +4,7 @@ param(
     [Parameter(Mandatory)][string]$InputApk,
     [Parameter(Mandatory)][string]$OutputApk,
     [string]$JavaHome = $env:JAVA_HOME,
-    [string]$Signer = "$env:ANDROID_HOME\build-tools\36.0.0\lib\apksigner.jar",
+    [string]$Signer = "$env:ANDROID_HOME\build-tools\37.0.0\lib\apksigner.jar",
     [switch]$CreateKey
 )
 $ErrorActionPreference = "Stop"
@@ -31,9 +31,9 @@ try {
         $saved = Get-Content -LiteralPath $auth | ConvertTo-SecureString
         $env:CILAN_STORE_PASS = [Net.NetworkCredential]::new("",$saved).Password
     }
-    & $java -jar $Signer sign --ks $key --ks-key-alias cilan --ks-pass env:CILAN_STORE_PASS --out $OutputApk $InputApk
+    & $java --enable-native-access=ALL-UNNAMED -jar $Signer sign --ks $key --ks-key-alias cilan --ks-pass env:CILAN_STORE_PASS --out $OutputApk $InputApk
     if ($LASTEXITCODE -ne 0) { throw "Signing failed" }
-    & $java -jar $Signer verify --verbose --print-certs $OutputApk
+    & $java --enable-native-access=ALL-UNNAMED -jar $Signer verify --verbose --print-certs $OutputApk
     if ($LASTEXITCODE -ne 0) { throw "Signature verification failed" }
     Get-FileHash -Algorithm SHA256 -LiteralPath $OutputApk
 } finally {

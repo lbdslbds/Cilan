@@ -1,17 +1,19 @@
 plugins {
-    id("com.android.application") version "8.13.2"
-    id("org.jetbrains.kotlin.android") version "2.2.21"
+    id("com.android.application")
 }
 
 android {
     namespace = "io.github.lbdslbds.cilan"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
+    buildToolsVersion = "37.0.0"
     defaultConfig {
         applicationId = "io.github.lbdslbds.cilan"
         minSdk = 36
-        targetSdk = 36
-        versionCode = 2
-        versionName = "1.1.0"
+        targetSdk = 37
+        versionCode = 3
+        versionName = "1.1.1"
         testInstrumentationRunner = "io.github.lbdslbds.cilan.FlowTest"
     }
     buildTypes {
@@ -20,6 +22,12 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+        // The UI replays synthetic responses without running an instrumentation process.
+        create("benchmark") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".benchmark"
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -30,5 +38,5 @@ android {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20261213")
 }
