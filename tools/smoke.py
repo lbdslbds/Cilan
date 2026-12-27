@@ -74,6 +74,7 @@ def flow_test():
         shot = adb("exec-out", "run-as", PKG + ".debug", "cat", "files/" + name + ".png", raw=True)
         assert shot.startswith(b"\x89PNG")
         (OUT / (name + ".png")).write_bytes(shot)
+    return [int(re.search(name + r"_pss=(\d+)", output).group(1)) for name in ("search", "article")]
 
 
 def run():
@@ -118,10 +119,13 @@ def run():
     shell("cmd", "window", "user-rotation", "lock", "0")
     shell("cmd", "uimode", "night", "no")
     time.sleep(2)
-    flow_test()
+    search, article = flow_test()
     summary = ["## Android 16 · x86_64 emulator", "", "Screen | PSS (KiB) | PSS (MiB)",
                "---|---:|---:"] + [f"{label} | {val} | {val/1024:.1f}" for label, val in samples]
     summary += ["", "Release setup screen only. Snapshots exclude the separate debug test and live API requests."]
+    summary += ["", "### Instrumented debug app with synthetic responses", "",
+                f"Search {search/1024:.1f} MiB PSS. Article {article/1024:.1f} MiB PSS.",
+                "Includes debug and test overhead. No live network or audio. No peak memory measurement."]
     report = "\n".join(summary) + "\n"
     (OUT / "summary.md").write_text(report)
     if os.environ.get("GITHUB_STEP_SUMMARY"):

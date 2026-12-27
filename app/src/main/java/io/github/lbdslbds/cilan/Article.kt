@@ -63,8 +63,8 @@ object Article {
     }
 }
 
-fun MainActivity.article(container: LinearLayout, data: Entry) {
-    val panel = container.put(col(), top=22)
+fun MainActivity.article(heading: LinearLayout, bodyPanel: LinearLayout, data: Entry) {
+    val panel = heading.put(col(), top=22)
     panel.words(data.title,34,ink.text,true).apply { typeface = Typeface.SERIF }
     val sounds = panel.put(col(),top=12)
     fun showAudio(list: List<Sound>) {
@@ -73,7 +73,8 @@ fun MainActivity.article(container: LinearLayout, data: Entry) {
             sounds.words("此词条暂无可用的 Collins 录音",13,ink.sub)
             return
         }
-        list.chunked(3).forEachIndexed { index, group ->
+        val perLine = if (resources.configuration.fontScale > 1.5f) 1 else 2
+        list.chunked(perLine).forEachIndexed { index, group ->
             val controls = sounds.put(row(),top=if (index > 0) 8 else 0)
             group.forEach { source ->
                 controls.put(button(source.accent,"play") { play(source) },WRAP_CONTENT,right=6)
@@ -89,12 +90,12 @@ fun MainActivity.article(container: LinearLayout, data: Entry) {
             }
         },WRAP_CONTENT)
     }
-    panel.put(android.view.View(this).apply { setBackgroundColor(ink.field) },h=1,top=18)
+    if (!wide) bodyPanel.put(android.view.View(this).apply { setBackgroundColor(ink.field) },h=1,top=18)
     val body = Article.display(data,ink.accent)
-    panel.words("",17,top=16).apply {
+    bodyPanel.words("",17,top=if (wide) 0 else 16).apply {
         text = body.ifBlank { "词条中没有可显示的释义" }
         setLineSpacing(dp(3).toFloat(),1.19f)
         gravity = Gravity.START
     }
-    panel.words(CREDIT,11,ink.sub,top=26)
+    bodyPanel.words(CREDIT,11,ink.sub,top=26)
 }

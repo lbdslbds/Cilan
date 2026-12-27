@@ -6,6 +6,8 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.*
 import android.view.ViewGroup.LayoutParams.*
 import android.view.inputmethod.InputMethodManager
@@ -31,6 +33,7 @@ class MainActivity : Ui() {
     private lateinit var content: LinearLayout
     private lateinit var message: TextView
     private lateinit var input: EditText
+    private lateinit var leftResult: LinearLayout
     private lateinit var results: LinearLayout
     private var books = emptyList<Book>()
     private var configuring = false
@@ -186,7 +189,7 @@ class MainActivity : Ui() {
         val form = if (replacing) content.put(col(),top=26) else illustratedForm()
         form.words(if (replacing) "更换 API 密钥" else "连接柯林斯词典",26,ink.text,true)
         form.words(if (replacing) "当前词典 · " + currentName() else
-            "输入 Collins 发给你的 API 密钥，即可使用已授权的词典在线查词。",15,ink.sub,top=10)
+            "输入 Collins API 密钥，使用已授权的词典在线查词。",15,ink.sub,top=10)
         if (!replacing && query.isNotEmpty()) form.words("待查询  ·  $query",16,ink.accent,true,12)
         val group = form.put(row(),top=22)
         group.background = box(ink.field,20)
@@ -253,7 +256,13 @@ class MainActivity : Ui() {
 
     private fun home() {
         header(false)
-        val form = if (entry == null) illustratedForm() else content.put(col(),top=12)
+        val split = if (wide && entry != null)
+            content.put(row().apply { gravity = Gravity.TOP },top=18) else null
+        val form = when {
+            entry == null -> illustratedForm()
+            split != null -> split.put(col(),0,flex=1f,right=28)
+            else -> content.put(col(),top=12)
+        }
         if (entry == null) form.words("查词",27,ink.text,true)
         val selector = form.put(row(),top=4)
         selector.minimumHeight = dp(48)
@@ -273,22 +282,34 @@ class MainActivity : Ui() {
             if (event == null || event.action == KeyEvent.ACTION_DOWN) search()
             true
         }
-        group.put(icon("close",ink.sub).tap("清空") {
+        val clear = group.put(icon("close",ink.sub).tap("清空") {
             cancel()
             stopAudio()
+            val reset = entry != null
             query = ""
             entry = null
-            input.text.clear()
-            results.removeAllViews()
+            if (reset) home() else input.text.clear()
             status()
             listen(false)
             input.requestFocus()
             getSystemService(InputMethodManager::class.java)?.showSoftInput(input,0)
         },46,48)
+        clear.visibility = if (query.isEmpty()) View.GONE else View.VISIBLE
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                clear.visibility = if (s.isNullOrEmpty()) View.GONE else View.VISIBLE
+            }
+        })
         group.put(icon("find",ink.onAccent).apply { background = box(ink.accent,24) }.tap("查询",::search),48,48)
         form.statusLine()
-        results = content.put(col())
-        entry?.let { article(results,it) }
+        leftResult = form.put(col())
+        results = if (split == null) content.put(col()) else split.put(col().apply {
+            background = box(ink.card,24)
+            pad(22,18)
+        },0,flex=1.24f)
+        entry?.let { article(leftResult,results,it) }
         if (entry == null) {
             form.words("查词时会将输入内容发送至 Collins。",13,ink.sub,top=16)
             content.words(CREDIT,11,ink.sub,top=36).gravity = Gravity.CENTER
@@ -317,8 +338,11 @@ class MainActivity : Ui() {
         stopAudio()
         hideKeyboard()
         query = term
-        entry = null
+        leftResult.removeAllViews()
         results.removeAllViews()
+        results.visibility = View.GONE
+        entry = null
+        listen(false)
         request("正在查询 Collins…",{ api.lookup(access.read(),code,term) }) {
             entry = it
             home()

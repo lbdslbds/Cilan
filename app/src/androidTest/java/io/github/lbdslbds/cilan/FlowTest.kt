@@ -5,6 +5,7 @@ import android.app.Instrumentation
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.os.Debug
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
@@ -54,6 +55,12 @@ class FlowTest : Instrumentation() {
         bitmap.recycle()
     }
 
+    private fun pss(): Int {
+        waitForIdleSync()
+        SystemClock.sleep(800)
+        return Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }.totalPss
+    }
+
     override fun onStart() {
         val report = Bundle()
         try {
@@ -79,6 +86,7 @@ class FlowTest : Instrumentation() {
             check(access.read() == candidate)
             val disk = File(targetContext.applicationInfo.dataDir,"shared_prefs/collins.xml").readText()
             check(!disk.contains(candidate))
+            report.putInt("search_pss",pss())
             picture("05-search")
             await("查词输入框") { (it as EditText).setText("wave") }
             await("查询") { it.performClick() }
@@ -86,7 +94,11 @@ class FlowTest : Instrumentation() {
             await("美音")
             await("/weɪv/")
             await("界面测试数据")
+            report.putInt("article_pss",pss())
             picture("06-article")
+            await("清空") { it.performClick() }
+            await("查词输入框") { check((it as EditText).text.isEmpty()) }
+            await("查词时会将输入内容发送至 Collins。")
             await("词典设置") { it.performClick() }
             await("移除密钥")
             access.forget()
