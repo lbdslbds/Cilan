@@ -5,6 +5,7 @@ import android.content.Intent
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -70,6 +71,9 @@ class MainActivity : Ui() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        if (!BuildConfig.DEBUG && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.CINNAMON_BUN_2) {
+            ResidentBudget.ensureApplied(applicationContext)
+        }
         val root = col().apply {
             setBackgroundColor(ink.paper)
             isFocusableInTouchMode = true

@@ -17,9 +17,10 @@ Android 16 及以上的轻量 Collins API 查词客户端。界面使用原生 A
 - 仅保存连接信息和当前词典代码。查询词与词条保留在当前界面，不保存查询历史，不缓存词条或音频。升级后不读取旧版个人数据。
 - 播放时只接受来自 api.collinsdictionary.com 的 HTTPS MP3 链接。播放请求不附带密钥。应用只声明网络权限。
 - 不读取壁纸文件。颜色由系统提供，效果取决于系统当前的壁纸配色或基础色设置。
-- 以约 50 MiB 进程 PSS 为优化目标。使用单个可回收后台线程和有上限的响应缓冲区，无常驻服务。实际占用会随系统、屏幕、词条和音频变化。
+- 进程 PSS 告警和系统常驻内存软预算共用 `gradle.properties` 中的 `cilan.memoryBudgetMiB=25`。任一发行包或基准测试包的进程 PSS 采样超过 25 MiB 时，GitHub Actions 会列出对应场景并发出警告。调试包的读数单独报告。
 - 发行版使用 AGP 9 的 R8 代码与资源联合优化。词条在工作线程上处理，显示时只保留排版后的正文和必要的词条信息，旋转屏幕时复用正文。
-- Android 17 QPR2（API 37.2）起，发行包和基准测试包使用 [25 MiB 常驻内存软预算](https://developer.android.com/topic/performance/memory/app-memory-budgets)，供系统回收冷页。系统预算按内存控制组统计，和 PSS 口径不同。Android 16 会忽略预算声明，仍使用同一套应用内优化。CI 同时检查两份 APK 的预算声明，并在 Android 17 QPR2 上核对系统实际返回的预算值。
+- Android 17 QPR2（API 37.2）起，发行包和基准测试包声明 [25 MiB 常驻内存软预算](https://developer.android.com/topic/performance/memory/app-memory-budgets)。若系统未启用清单预算，应用首次启动时通过系统 API 请求同一预算。CI 核对两份 APK 的声明，并在 Android 17 QPR2 上记录应用与进程两级预算，检查单进程应用的有效值。
+- 软预算按内存控制组统计，和 PSS 口径不同，实际内存可能超过目标。Android 16 保留应用内优化和云测 PSS 告警，系统会忽略软预算声明。
 
 ## 构建与测试
 

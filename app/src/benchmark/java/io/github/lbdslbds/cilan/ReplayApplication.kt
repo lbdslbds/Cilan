@@ -61,7 +61,8 @@ private object BudgetSample {
     fun record(app: Application) {
         val manager = app.getSystemService(MemoryBudgetManager::class.java) ?: return
         try {
-            Log.i("CilanBudget","limit=${manager.packageBudgetBytes} resident=${manager.packageCurrentUsageBytes}")
+            Log.i("CilanBudget","package=${manager.packageBudgetBytes} process=${manager.processBudgetBytes} " +
+                "resident=${manager.packageCurrentUsageBytes}")
         } catch (_: UnsupportedOperationException) {
             Log.i("CilanBudget","Budget reporting unavailable")
         }

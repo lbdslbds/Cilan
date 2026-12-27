@@ -9,6 +9,7 @@ from pathlib import Path
 PKG = "io.github.lbdslbds.cilan"
 COMPONENT = PKG + "/.MainActivity"
 BENCH = PKG + ".benchmark"
+MEMORY_MIB = int(os.environ["MEMORY_BUDGET_MIB"])
 OUT = Path("work/report")
 OUT.mkdir(parents=True, exist_ok=True)
 samples = []
@@ -80,10 +81,11 @@ def benchmark():
     memory("bench-settled", BENCH)
     budget_log = shell("logcat", "-d", "--pid=" + pid, "-s", "CilanBudget:I")
     (OUT / "budget.txt").write_text(budget_log)
-    limits = {int(n) for n in re.findall(r"limit=(-?\d+)", budget_log)}
-    expected = os.environ.get("EXPECTED_BUDGET_MIB")
-    if expected:
-        assert limits == {int(expected) * 1024 * 1024}, f"Expected {expected} MiB, observed {limits} bytes"
+    readings = re.findall(r"package=(-?\d+) process=(-?\d+)", budget_log)
+    # Check the effective ceiling of the single process. Preserve both raw counters in budget.txt.
+    limits = {min((int(n) for n in pair if int(n) > 0), default=-1) for pair in readings}
+    if os.environ.get("CHECK_BUDGET", "").lower() == "true":
+        assert limits == {MEMORY_MIB * 1024 * 1024}, f"Expected {MEMORY_MIB} MiB. Package/process readings: {readings}"
     (OUT / "frames.txt").write_text(shell("dumpsys", "gfxinfo", BENCH))
     shell("input", "keyevent", "3")
     time.sleep(4)
@@ -109,6 +111,13 @@ def flow_test():
         assert shot.startswith(b"\x89PNG")
         (OUT / (name + ".png")).write_bytes(shot)
     return [int(re.search(name + r"_pss=(\d+)", output).group(1)) for name in ("search", "article")]
+
+
+def pss_warning(readings, budget_mib):
+    above = [f"{name} ({kib} KiB)" for name, kib in readings if kib > budget_mib * 1024]
+    if above:
+        return f"PSS above {budget_mib} MiB for " + ", ".join(above)
+    return ""
 
 
 def run():
@@ -161,9 +170,11 @@ def run():
     summary += ["", "01–04 use the release APK with a temporary signature.",
                 "Bench rows use a separate optimized APK with offline synthetic responses.",
                 "Eight lookups include one 48-sense article. Settled is after seven idle seconds, followed by background and warm resume."]
+    warning = pss_warning(samples, MEMORY_MIB)
+    summary += ["", warning or f"All release and benchmark PSS samples were within {MEMORY_MIB} MiB."]
     if limits:
         summary += ["", "### System-reported resident budget", "",
-                    f"Benchmark application budget: {min(limits) / 1048576:g} MiB. The budget uses cgroup charges, separate from PSS."]
+                    f"Effective budget for the single benchmark process: {min(limits) / 1048576:g} MiB. Budget accounting differs from PSS."]
     summary += ["", "### Instrumented debug app with synthetic responses", "",
                 f"Search {search/1024:.1f} MiB PSS. Article {article/1024:.1f} MiB PSS.",
                 "Includes debug and test overhead. No live network or audio. No peak memory measurement."]
@@ -172,13 +183,14 @@ def run():
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
             out.write(report)
-    if max(value for _, value in samples) > 51200:
-        print("::warning::PSS target of 50 MiB exceeded. Check the device report.")
+    if warning:
+        print("::warning::" + warning)
 
 
-try:
-    run()
-except Exception:
-    capture("failure")
-    (OUT / "failure.log").write_text(shell("logcat", "-d", "-t", "600"))
-    raise
+if __name__ == "__main__":
+    try:
+        run()
+    except Exception:
+        capture("failure")
+        (OUT / "failure.log").write_text(shell("logcat", "-d", "-t", "600"))
+        raise
