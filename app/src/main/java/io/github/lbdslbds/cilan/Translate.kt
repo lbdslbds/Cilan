@@ -105,8 +105,6 @@ class Translations(private val context: Context) {
         } catch (_: RuntimeException) { finish(null, noModel) }
     }
 
-    private class Limit : IOException()
-
     private fun request(part: String, fromChinese: Boolean): String {
         val connection = URL(translationUrl(part, fromChinese)).openConnection() as HttpsURLConnection
         try {
@@ -120,13 +118,20 @@ class Translations(private val context: Context) {
             if (connection.responseCode != 200) throw IOException()
             val data = connection.inputStream.use { it.readNBytes(262145) }
             if (data.size > 262144) throw IOException()
-            val body = JSONObject(String(data, Charsets.UTF_8))
-            if (body.optBoolean("quotaFinished") || body.optInt("responseStatus") == 429) throw Limit()
-            if (body.optInt("responseStatus") != 200) throw IOException()
-            return body.getJSONObject("responseData").getString("translatedText").trim()
-                .replace("&quot;", "\"").replace("&#39;", "'").replace("&apos;", "'")
-                .replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
-                .ifBlank { throw IOException() }
+            return parseTranslation(String(data, Charsets.UTF_8))
         } finally { connection.disconnect() }
     }
+}
+
+internal class Limit : IOException()
+
+internal fun parseTranslation(payload: String): String {
+    val body = JSONObject(payload)
+    if (body.optBoolean("quotaFinished") || body.optInt("responseStatus") == 429) throw Limit()
+    if (body.optInt("responseStatus") != 200) throw IOException()
+    val translated = body.optJSONObject("responseData")?.opt("translatedText") as? String
+        ?: throw IOException()
+    return translated.trim().replace("&quot;", "\"").replace("&#39;", "'").replace("&apos;", "'")
+        .replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+        .ifBlank { throw IOException() }
 }

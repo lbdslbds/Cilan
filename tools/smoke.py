@@ -61,12 +61,16 @@ def memory(name):
     print(name, val, "KiB PSS", flush=True)
 
 
-def translate_sample():
-    # Opt-in via the commit message. No real user data or credentials enter this test.
+def share_sample():
     sample = "I love reading."
     shell("am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "text/plain",
           "--es", "android.intent.extra.TEXT", "'I love reading.'", "-n", COMPONENT)
     find(sample)
+
+
+def translate_sample():
+    # Opt-in via the commit message. No real user data or credentials enter this test.
+    share_sample()
     find("开始翻译", True)
     find("同意并翻译", True)
     try:
@@ -84,17 +88,27 @@ def translate_sample():
     find("开始翻译", True)
     find("译文", tries=6)
     capture("06b-reverse")
-    find("朗读译文", True)
-    time.sleep(3)
+
+
+def local_services():
+    # Run independently, even if the public service is offline or out of quota.
+    share_sample()
+    find("朗读原文", True)
+    time.sleep(5)
     capture("06c-speech")
     memory("06c-speech")
     if "请检查语音包" in (ET.tostring(tree(), encoding="unicode")):
+        print("The emulator reported a missing offline English voice.")
         find("关闭", True)
     find("本机翻译", True)
     find("开始翻译", True)
     time.sleep(13)
     capture("06d-offline")
     find("翻译原文")
+    ui = (OUT / "latest.xml").read_text()
+    assert "译文" in ui or "用其他应用翻译" in ui, "Neither translation nor fallback was offered"
+    print("Offline service:", "manual alternative shown" if "用其他应用翻译" in ui else "returned a result")
+    memory("06d-offline")
 
 
 def run():
@@ -133,6 +147,7 @@ def run():
     memory("06-translate")
     if os.environ.get("LIVE_TRANSLATION") == "true":
         translate_sample()
+    local_services()
     for term in ["memory", "research", "hypothesis", "water", "dictionary", "apple", "neuron", "algorithm"]:
         select(term)
     time.sleep(3)

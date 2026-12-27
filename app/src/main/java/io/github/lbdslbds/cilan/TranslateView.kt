@@ -1,6 +1,7 @@
 package io.github.lbdslbds.cilan
 
 import android.app.AlertDialog
+import android.content.Intent
 import android.text.InputFilter
 import android.text.InputType
 import android.view.Gravity
@@ -137,7 +138,24 @@ fun MainActivity.translateView(root: LinearLayout) {
             cancelBusy = null
             result = value.orEmpty()
             translated()
-            if (error != null) output.put(panel(ink.sand)).words(error,15,ink.copper)
+            if (error != null) {
+                val fallback = output.put(panel(ink.sand))
+                fallback.words(error,15,ink.copper)
+                fallback.put(pill("用其他应用翻译","exit",ink.card,ink.copper) {
+                    val target = Intent(Intent.ACTION_TRANSLATE).putExtra(Intent.EXTRA_TEXT,draft)
+                    try {
+                        startActivity(target)
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        AlertDialog.Builder(this).setTitle("未找到其他翻译应用")
+                            .setMessage("可以复制原文后打开微软必应翻译。网页不会自动收到原文，你可以选择是否粘贴。")
+                            .setNegativeButton("取消",null)
+                            .setPositiveButton("复制并打开") { _,_ ->
+                                copy(draft)
+                                browse("https://www.bing.com/translator")
+                            }.show()
+                    }
+                },top=12)
+            }
         }
     }
     command.put(pill("翻译","translate",ink.button,ink.onButton,53) {

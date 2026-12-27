@@ -55,4 +55,16 @@ class DictionaryTest {
         assertFalse(detectChinese("What is a neuron?"))
         assertTrue(sourceUrl("machine learning", false).endsWith("/machine-learning"))
     }
+
+    @Test fun translationResponseContract() {
+        // Response fields captured for two public sample sentences. No live quota needed.
+        val en = """{"responseData":{"translatedText":"哪趟火车去机场？","match":0.85},"quotaFinished":false,"responseStatus":200}"""
+        val zh = """{"responseData":{"translatedText":"I love reading.","match":0.85},"quotaFinished":false,"responseStatus":200}"""
+        assertEquals("哪趟火车去机场？", parseTranslation(en))
+        assertEquals("I love reading.", parseTranslation(zh))
+        assertThrows(Limit::class.java) { parseTranslation("""{"responseStatus":429,"quotaFinished":true}""") }
+        assertThrows(java.io.IOException::class.java) {
+            parseTranslation("""{"responseStatus":200,"responseData":{"translatedText":null}}""")
+        }
+    }
 }
